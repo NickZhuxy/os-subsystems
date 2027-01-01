@@ -240,6 +240,38 @@ void receive_boundaries() {
     }
     running.finish();
 }
+void reordered_refill() {
+    // Verify the wire body independently of the client's expected-byte helper.
+    std::uint64_t id = 0;
+    Running server({}, [&](std::span<const std::uint8_t> request) {
+        ++id;
+        CHECK(request.size() == 65 && request[0] == 1);
+        for (unsigned i=0; i<64; ++i)
+            CHECK(request[i+1] == static_cast<std::uint8_t>((id >> (8*(i%8))) ^ (31*i)));
+        auto response = builtin_handler(request);
+        if (id % 7 == 1) response.delay = 20ms;
+        return response;
+    });
+    LoadOptions opt;
+    opt.connections = 1; opt.pipeline = 8; opt.port = server.server.port();
+    opt.warmup_per_connection = 0; opt.requests_per_connection = 300;
+    auto result = load(opt);
+    server.finish();
+    CHECK(id == 300 && result.samples.size() == 300);
+    std::array<bool,301> seen{};
+    for (const auto& sample : result.samples) {
+        CHECK(sample.id && sample.id <= 300 && !seen[sample.id]);
+        seen[sample.id] = true;
+    }
+    Running wrong({}, [](std::span<const std::uint8_t> request) {
+        auto response = builtin_handler(request);
+        response.body.back() ^= 1;
+        return response;
+    });
+    opt.port = wrong.server.port();
+    check_throws<std::runtime_error>([&] { load(opt); });
+    wrong.finish();
+}
 void client_and_load() {
     Running running;
     LoadOptions options; options.port = running.server.port(); options.connections = 64;
@@ -262,7 +294,7 @@ int main() {
     for (auto [name, test] : std::vector<std::pair<const char*, void(*)()>>{
         {"protocol", protocol}, {"framing and multiplexing", framing_and_multiplexing},
         {"malformed and timeouts", malformed_and_timeouts}, {"backpressure and limits", backpressure_and_limits},
-        {"receive boundaries", receive_boundaries}, {"shutdown race", shutdown_race}, {"client and load", client_and_load}}) {
+        {"receive boundaries", receive_boundaries}, {"shutdown race", shutdown_race}, {"reordered refill", reordered_refill}, {"client and load", client_and_load}}) {
         try { test(); std::cout << "PASS " << name << '\n'; }
         catch (const std::exception& error) { std::cerr << "FAIL " << name << ": " << error.what() << '\n'; return 1; }
     }

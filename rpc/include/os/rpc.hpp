@@ -22,7 +22,6 @@ struct Decoded { Frame frame; std::size_t consumed; };
 struct FrameView { Type type; std::uint64_t id; std::span<const std::uint8_t> body; };
 struct DecodedView { FrameView frame; std::size_t consumed; };
 std::optional<DecodedView> decode_view(std::span<const std::uint8_t> input);
-void encode_into(Bytes& out, const Frame& frame);
 Bytes encode(const Frame& frame);
 std::optional<Decoded> decode(std::span<const std::uint8_t> input);
 void put_u64(Bytes& bytes, std::uint64_t value);

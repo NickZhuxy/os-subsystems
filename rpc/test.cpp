@@ -80,11 +80,6 @@ void protocol() {
     CHECK(view && view->consumed == bytes.size());
     CHECK(view->frame.body.data() == bytes.data()+header_size);
     CHECK(view->frame.body.size() == 3 && view->frame.body.back() == 255);
-    Bytes scratch(2*header_size,42);
-    encode_into(scratch,{Type::request,0x0102030405060708ULL,Bytes{0,1,255}});
-    CHECK(scratch == bytes);
-    encode_into(scratch,{Type::response,1,{}});
-    CHECK(scratch.size() == header_size);
     auto parsed = decode(bytes);
     CHECK(parsed && parsed->consumed == bytes.size());
     CHECK(parsed->frame.id == 0x0102030405060708ULL);

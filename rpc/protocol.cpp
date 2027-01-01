@@ -21,19 +21,15 @@ std::uint64_t get_u64(std::span<const std::uint8_t> bytes) {
     if (bytes.size() != 8) throw std::invalid_argument("u64 requires 8 bytes");
     return get(bytes);
 }
-void encode_into(Bytes& out, const Frame& frame) {
+Bytes encode(const Frame& frame) {
     if (frame.body.size() > max_payload || frame.id == 0 ||
         frame.type < Type::request || frame.type > Type::error)
         throw std::invalid_argument("invalid frame");
-    out.clear();
+    Bytes out;
     out.reserve(header_size + frame.body.size());
     put(out, magic, 4); put(out, 1, 2); put(out, static_cast<unsigned>(frame.type), 2);
     put(out, frame.id, 8); put(out, frame.body.size(), 4);
     out.insert(out.end(), frame.body.begin(), frame.body.end());
-}
-Bytes encode(const Frame& frame) {
-    Bytes out;
-    encode_into(out,frame);
     return out;
 }
 std::optional<DecodedView> decode_view(std::span<const std::uint8_t> input) {

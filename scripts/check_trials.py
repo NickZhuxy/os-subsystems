@@ -42,8 +42,11 @@ def verify(path):
             if field in row:
                 assert math.isclose(row[field],result[field],abs_tol=1e-6)
         groups[c,p].append(result)
-    assert {(c,p):len(v) for (c,p),v in groups.items()} == {
+    expected = {
         (c,p):10 if (c,p)==(256,1) else 5 for c in (64,256,1024) for p in (1,4)}
+    if (path/'c64-p1-r1.server').exists():
+        expected = {(64,1):20,(256,1):20}
+    assert {k:len(v) for k,v in groups.items()} == expected
     return groups
 
 

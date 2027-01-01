@@ -14,6 +14,18 @@ from pathlib import Path
 
 root = Path('/out')
 variants = sys.argv[1:]
+confirm = os.getenv('CONFIRM') == '1'
+if confirm:
+    sp.run(['clang','-O2','-shared','-fPIC','/candidate/bench/rss.c','-o','/tmp/rss.so'],check=True)
+
+
+def environment(out, tag, role):
+    if not confirm:
+        return None
+    return dict(os.environ, LD_PRELOAD='/tmp/rss.so', PEAK_FILE=str(out/(tag+'.'+role)))
+
+
+
 env = dict(kernel=platform.release(), arch=platform.machine(), cpu=os.cpu_count(),
            compiler=sp.check_output(['clang++', '--version'], text=True),
            limits={k: Path('/sys/fs/cgroup', k+'.max').read_text().strip() for k in ('cpu','memory')})
@@ -64,7 +76,7 @@ def trial(name, c, p, r):
     row = dict(tag=tag, server=server, client=client, utc=time.time())
     with (out/(tag+'.log')).open('w') as log, (out/(tag+'.stdout')).open('w+') as stdout:
         start = time.monotonic()
-        s = sp.Popen(server, stdout=sp.PIPE, stderr=log, text=True)
+        s = sp.Popen(server, env=environment(out,tag,"server"), stdout=sp.PIPE, stderr=log, text=True)
         try:
             with selectors.DefaultSelector() as sel:
                 sel.register(s.stdout, selectors.EVENT_READ)
@@ -73,7 +85,7 @@ def trial(name, c, p, r):
             label, client[2] = s.stdout.readline().split()
             assert label == 'PORT'
             begin = time.monotonic()
-            with sp.Popen(client, stdout=stdout, stderr=log) as proc:
+            with sp.Popen(client, env=environment(out,tag,"client"), stdout=stdout, stderr=log) as proc:
                 try:
                     row.update(reap(proc,'client',begin))
                 finally:
@@ -86,12 +98,23 @@ def trial(name, c, p, r):
         row.update(json.load(stdout))
     assert row['completed'] == c*500 and not (row['errors'] or row['client_exit'] or row['server_exit'])
     assert f'peak_connections={c}' in (out/(tag+'.log')).read_text()
+    if confirm:
+        for role in ('client','server'):
+            row[role+'_wait4_kib'] = row[role+'_rss_kib']
+            row[role+'_rss_kib'] = int((out/(tag+'.'+role)).read_text())
     with raw.open('rb') as src, gzip.open(out/(tag+'.csv.gz'),'wb',compresslevel=1) as dst:
         shutil.copyfileobj(src,dst)
     with (out/'runs.jsonl').open('a') as f:
         print(json.dumps(row), file=f)
     print(name,tag,row['p50_us'],row['p99_us'],flush=True)
 
+
+if confirm:
+    for repeat in range(1,21):
+        for count in (64,256):
+            for variant in (variants if repeat%2 else variants[::-1]):
+                trial(variant,count,1,repeat)
+    sys.exit(0)
 
 for repeat in range(1, 11):
     for depth in (1,4):

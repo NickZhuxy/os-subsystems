@@ -75,7 +75,7 @@ struct Memory::Impl {
         }
     }
     std::size_t victim() {
-        if (config.policy == Replacement::fifo) { auto frame = fifo.front(); fifo.pop_front(); return frame; }
+        if (config.policy == Replacement::fifo) return fifo.front();
         if (config.policy == Replacement::clock) {
             for (;;) {
                 auto selected = hand; hand = (hand + 1) % frames.size();
@@ -91,25 +91,43 @@ struct Memory::Impl {
     std::size_t fault(std::uint32_t page, Entry& pte) {
         ++stats.page_faults;
         if (!pte.touched) { pte.touched = true; ++stats.first_touches; }
-        std::size_t selected;
-        if (next_free < frames.size()) { selected = next_free++; ++stats.resident_pages; }
-        else {
-            selected = victim(); auto& old = frames[selected]; auto& old_pte = entry(old.page);
+        // Read into scratch space. A short read followed by EIO must not
+        // overwrite any part of the current resident page.
+        std::array<std::uint8_t,page_size> incoming;
+        if (pte.swapped) {
+            disk_io(swap.get(),incoming,page,false);
+            ++stats.swap_reads;
+        }
+        bool full = next_free == frames.size();
+        auto selected = full ? victim() : next_free;
+        if (full) {
+            auto& old = frames[selected];
+            auto& old_pte = entry(old.page);
             if (old_pte.dirty) {
                 disk_io(swap.get(), frame_bytes[selected], old.page, true);
                 old_pte.swapped = true; old_pte.dirty = false;
                 ++stats.swap_writes; stats.swap_bytes_written += page_size;
             }
+            // Reserve deque storage before changing ownership.
+            if (config.policy == Replacement::fifo) {
+                fifo.push_back(selected);
+                fifo.pop_front();
+            }
             old_pte.present = false;
             for (auto& cached : tlb) if (cached.valid && cached.page == old.page) cached.valid = false;
             ++stats.evictions;
+        } else {
+            if (config.policy == Replacement::fifo) fifo.push_back(selected);
+            ++next_free;
+            ++stats.resident_pages;
         }
+        if (pte.swapped) frame_bytes[selected] = incoming;
+        else frame_bytes[selected].fill(0);
         auto& frame = frames[selected];
         if (pte.swapped) { disk_io(swap.get(), frame_bytes[selected], page, false); ++stats.swap_reads; }
         else frame_bytes[selected].fill(0);
         frame.page = page; frame.used = frame.referenced = true; frame.age = 128;
         pte.frame = selected; pte.present = true; pte.dirty = false;
-        if (config.policy == Replacement::fifo) fifo.push_back(selected);
         return selected;
     }
     std::uint8_t access(std::uint32_t address, std::optional<std::uint8_t> value) {

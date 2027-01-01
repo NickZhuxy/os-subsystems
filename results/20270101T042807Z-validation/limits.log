@@ -1,0 +1,45 @@
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build
+ninja: Entering directory `/build'
+[1/16] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[2/16] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[3/16] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[4/16] Building CXX object fs/CMakeFiles/fs_mkfs.dir/mkfs_main.cpp.o
+[5/16] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[6/16] Linking CXX static library fs/libos_fs.a
+[7/16] Building CXX object fs/CMakeFiles/fs_check.dir/check_main.cpp.o
+[8/16] Building CXX object fs/CMakeFiles/fs_cli.dir/cli_main.cpp.o
+[9/16] Linking CXX static library sync/libos_sync.a
+[10/16] Building CXX object fs/CMakeFiles/fs_test.dir/test.cpp.o
+[11/16] Linking CXX executable fs/fs_mkfs
+[12/16] Linking CXX executable fs/fs_check
+[13/16] Linking CXX executable fs/fs_cli
+[14/16] Linking CXX executable fs/fs_test
+[15/16] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+[16/16] Linking CXX executable sync/sync_bench
+Internal ctest changing into directory: /build
+Test project /build
+    Start 8: fs
+1/2 Test #8: fs ...............................   Passed    0.59 sec
+    Start 9: fs_process
+2/2 Test #9: fs_process .......................   Passed    0.30 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.90 sec
+Resource temporarily unavailable
+Resource temporarily unavailable

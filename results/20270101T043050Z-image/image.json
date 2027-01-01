@@ -1,0 +1,137 @@
+{
+  "utc": "2027-01-01T04:31:25.778851+00:00",
+  "command": [
+    "docker",
+    "image",
+    "inspect",
+    "os-subsystems:audit-aeff712"
+  ],
+  "image_id": "sha256:bec354946c78c7a437a6c98a8ae8db24141dc6663524cdcb75ed3bae2e42b60d",
+  "architecture": "arm64",
+  "os": "linux",
+  "inspect_size_bytes": 30710618,
+  "docker_ls_size": "142MB",
+  "docker_ls_command": [
+    "docker",
+    "image",
+    "ls",
+    "--format",
+    "{{json .}}",
+    "os-subsystems:audit-aeff712"
+  ],
+  "uncompressed_layer_tar_bytes": 105014784,
+  "uncompressed_layer_tar_MB": 105.014784,
+  "layer_blob_bytes": 30706668,
+  "layers": [
+    {
+      "blob": "blobs/sha256/bbeda6b4abb749f743f4547ef5a28070a14de8caef211daa5afb78d5b5fa21ba",
+      "stored_bytes": 30200282,
+      "uncompressed_tar_bytes": 103137280
+    },
+    {
+      "blob": "blobs/sha256/4e0e975bbdd64192c98fd1d5b4da4c26994cfbf346a40927bf3830f1af2c3d46",
+      "stored_bytes": 294,
+      "uncompressed_tar_bytes": 4096
+    },
+    {
+      "blob": "blobs/sha256/20d48c472ea8c22fd3d7cbe2d69e0f089574d828f43bae4d2db28e6d6912c875",
+      "stored_bytes": 202775,
+      "uncompressed_tar_bytes": 849920
+    },
+    {
+      "blob": "blobs/sha256/5355d24d696836ca5d31be7eb2b5abe16c9c80fb9dfe4aa2dbb410b7f9deac02",
+      "stored_bytes": 303317,
+      "uncompressed_tar_bytes": 1023488
+    }
+  ],
+  "user": "65534:65534",
+  "definition": "Sum of uncompressed layer tar streams, including tar metadata and padding; does not include compressed copies or storage-block allocation",
+  "inspect_caveat": "Engine 29.7.2 with containerd reports content-only size in inspect. image ls also counts unpacked snapshots. Do not equate these metrics.",
+  "docker_version": {
+    "Client": {
+      "Version": "29.7.2",
+      "ApiVersion": "1.55",
+      "DefaultAPIVersion": "1.55",
+      "GitCommit": "a7dcaa6",
+      "GoVersion": "go1.26.5",
+      "Os": "darwin",
+      "Arch": "arm64",
+      "BuildTime": "Wed Aug  5 18:27:50 2026",
+      "Context": "desktop-linux"
+    },
+    "Server": {
+      "Platform": {
+        "Name": "Docker Desktop 4.90.0 (238679)"
+      },
+      "Version": "29.7.2",
+      "ApiVersion": "1.55",
+      "MinAPIVersion": "1.40",
+      "Os": "linux",
+      "Arch": "arm64",
+      "Components": [
+        {
+          "Name": "Engine",
+          "Version": "29.7.2",
+          "Details": {
+            "ApiVersion": "1.55",
+            "Arch": "arm64",
+            "BuildTime": "Wed Aug  5 18:28:35 2026",
+            "Experimental": "false",
+            "GitCommit": "6a43e3d",
+            "GoVersion": "go1.26.5",
+            "KernelVersion": "7.0.12-linuxkit",
+            "MinAPIVersion": "1.40",
+            "Module": "github.com/moby/moby/v2",
+            "ModuleVersion": "v2.0.0+unknown",
+            "Os": "linux"
+          }
+        },
+        {
+          "Name": "containerd",
+          "Version": "v2.3.3",
+          "Details": {
+            "GitCommit": "aad11006b869517fcd3009450b6f82da282e1a9b"
+          }
+        },
+        {
+          "Name": "runc",
+          "Version": "1.4.3",
+          "Details": {
+            "GitCommit": "v1.4.3-0-gbb14dabe"
+          }
+        },
+        {
+          "Name": "docker-init",
+          "Version": "0.19.0",
+          "Details": {
+            "GitCommit": "de40ad0"
+          }
+        }
+      ],
+      "GitCommit": "6a43e3d",
+      "GoVersion": "go1.26.5",
+      "KernelVersion": "7.0.12-linuxkit",
+      "BuildTime": "2026-08-05T18:28:35.000000000+00:00"
+    }
+  },
+  "smoke_command": [
+    "docker",
+    "run",
+    "--rm",
+    "-v",
+    "$PWD/scripts/runtime-smoke.sh:/smoke.sh:ro",
+    "os-subsystems:audit-aeff712",
+    "sh",
+    "/smoke.sh"
+  ],
+  "smoke_returncode": 0,
+  "binary_hash_command": [
+    "docker",
+    "run",
+    "--rm",
+    "os-subsystems:audit-aeff712",
+    "sh",
+    "-c",
+    "cd /usr/local && sha256sum bin/*"
+  ]
+}

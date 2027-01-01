@@ -41,6 +41,7 @@ struct Client {
     Bytes input, output;
     std::size_t offset = 0, sent = 0, completed = 0;
     std::uint64_t next_id = 1;
+    std::uint32_t watched = EPOLLIN;
     std::unordered_map<std::uint64_t, Clock::time_point> pending;
 };
 Bytes payload(std::size_t size, std::size_t connection, std::uint64_t id) {
@@ -134,9 +135,11 @@ LoadResult load(const LoadOptions& options) {
             auto& client = clients[i];
             epoll_event event{}; event.events = EPOLLIN;
             if (client.offset < client.output.size()) event.events |= EPOLLOUT;
+            if (event.events == client.watched) return;
             event.data.u64 = i;
             if (epoll_ctl(epoll.get(), EPOLL_CTL_MOD, client.fd.get(), &event) < 0)
                 os::system_error("epoll modify client");
+            client.watched = event.events;
         };
         for (std::size_t i = 0; i < clients.size(); ++i) {
             clients[i].sent = 0; clients[i].completed = 0;

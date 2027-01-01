@@ -45,7 +45,10 @@ def verify(path):
     expected = {
         (c,p):10 if (c,p)==(256,1) else 5 for c in (64,256,1024) for p in (1,4)}
     if (path/'c64-p1-r1.server').exists():
-        expected = {(64,1):20,(256,1):20}
+        if (path/'c1024-p4-r1.server').exists():
+            expected.update({(64,1):20,(256,1):20})
+        else:
+            expected = {(64,1):20,(256,1):20}
     assert {k:len(v) for k,v in groups.items()} == expected
     return groups
 

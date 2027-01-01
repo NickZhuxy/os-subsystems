@@ -12,8 +12,7 @@ namespace callbacks {
 struct Mount {
     os::fs::Image image;
     std::mutex mutex;
-    struct Directory { os::fs::Stat attributes; std::vector<os::fs::DirectoryEntry> entries; };
-    std::unordered_map<std::uint64_t,Directory> directories;
+    std::unordered_map<std::uint64_t,os::fs::DirectorySnapshot> directories;
     std::uint64_t next_directory = 1ULL << 63;
     explicit Mount(const char* path) : image(path) {}
 };
@@ -100,9 +99,10 @@ int statfs(const char*, struct statvfs* result) {
 }
 int opendir(const char* path, fuse_file_info* file) {
     return guarded([&] {
-        auto entries = state().image.list(path); auto attributes = state().image.stat(path); std::lock_guard lock(state().mutex);
+        auto snapshot = state().image.snapshot(path);
+        std::lock_guard lock(state().mutex);
         if (state().directories.size() >= 65536 || state().next_directory == UINT64_MAX) return -EMFILE;
-        auto id = state().next_directory++; state().directories.emplace(id,Mount::Directory{attributes,std::move(entries)}); file->fh = id; return 0;
+        auto id = state().next_directory++; state().directories.emplace(id,std::move(snapshot)); file->fh = id; return 0;
     });
 }
 int readdir(const char*, void* buffer, fuse_fill_dir_t filler, off_t offset, fuse_file_info* file, fuse_readdir_flags) {

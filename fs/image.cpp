@@ -442,10 +442,16 @@ void Image::rename(const std::string& source, const std::string& destination) {
     });
 }
 std::vector<DirectoryEntry> Image::list(const std::string& path) {
-    std::lock_guard lock(impl_->mutex); std::vector<DirectoryEntry> entries;
-    for (auto& slot : impl_->records(impl_->inode(impl_->resolve(path))))
-        if (slot.entry.inode) entries.push_back(std::move(slot.entry));
-    return entries;
+    return snapshot(path).entries;
+}
+DirectorySnapshot Image::snapshot(const std::string& path) {
+    std::lock_guard lock(impl_->mutex);
+    auto id = impl_->resolve(path);
+    auto node = impl_->inode(id);
+    DirectorySnapshot result{disk::stat(id,node), {}};
+    for (auto& slot : impl_->records(node))
+        if (slot.entry.inode) result.entries.push_back(std::move(slot.entry));
+    return result;
 }
 void Image::chmod(const std::string& path, std::uint16_t mode) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->resolve(path); auto node = impl_->inode(id);

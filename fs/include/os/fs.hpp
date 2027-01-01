@@ -16,6 +16,7 @@ struct Stat {
     std::uint64_t size = 0, generation = 0, mtime_ns = 0, ctime_ns = 0;
 };
 struct DirectoryEntry { std::uint32_t inode; std::string name; };
+struct DirectorySnapshot { Stat attributes; std::vector<DirectoryEntry> entries; };
 struct Space { std::uint64_t blocks, free_blocks, inodes, free_inodes; };
 struct IoStatistics { std::uint64_t block_reads = 0, block_writes = 0, syncs = 0; };
 struct CheckReport {
@@ -48,6 +49,7 @@ public:
     void rmdir(const std::string& path);
     void link(const std::string& source, const std::string& destination);
     void rename(const std::string& source, const std::string& destination);
+    DirectorySnapshot snapshot(const std::string& path);
     std::vector<DirectoryEntry> list(const std::string& path);
     void chmod(const std::string& path, std::uint16_t mode);
     void set_mtime(const std::string& path, std::uint64_t nanoseconds);

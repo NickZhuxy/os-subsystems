@@ -308,9 +308,21 @@ struct Image::Impl : disk::Reader {
         node.ctime = disk::timestamp();
         if (!node.links && !open_counts[id]) free_inode(id,node); else save_inode(id,node);
     }
-    Handle pin(std::uint32_t id, int flags) {
+    // Reserve all handle storage before a create or truncate can commit.
+    template<class Resolve> Handle pin(int flags, Resolve resolve_inode) {
         if (handles.size() >= 65536 || next_handle >= (1ULL << 63)) fail(EMFILE, "open file limit");
-        auto handle = next_handle++; handles.emplace(handle,OpenFile{id,flags}); ++open_counts[id]; return handle;
+        auto handle = next_handle;
+        auto slot = handles.emplace(handle,OpenFile{0,flags}).first;
+        try {
+            auto id = resolve_inode();
+            slot->second.inode = id;
+            ++open_counts[id];
+            ++next_handle;
+            return handle;
+        } catch (...) {
+            handles.erase(slot);
+            throw;
+        }
     }
     OpenFile file(Handle handle, bool writing = false) {
         auto found = handles.find(handle); if (found == handles.end()) fail(EBADF, "invalid file handle");
@@ -339,18 +351,26 @@ void Image::create(const std::string& path, std::uint16_t mode) {
     std::lock_guard lock(impl_->mutex); impl_->transaction([&] { impl_->create_node(path,1,mode); });
 }
 Handle Image::create_open(const std::string& path, std::uint16_t mode, int flags) {
-    std::lock_guard lock(impl_->mutex); std::uint32_t id = 0;
-    impl_->transaction([&] { id = impl_->create_node(path,1,mode); }); return impl_->pin(id,flags);
+    std::lock_guard lock(impl_->mutex);
+    return impl_->pin(flags,[&] {
+        std::uint32_t id = 0;
+        impl_->transaction([&] { id = impl_->create_node(path,1,mode); });
+        return id;
+    });
 }
 Handle Image::open(const std::string& path, int flags) {
-    std::lock_guard lock(impl_->mutex); auto id = impl_->resolve(path); auto node = impl_->inode(id);
+    std::lock_guard lock(impl_->mutex);
+    auto id = impl_->resolve(path);
+    auto node = impl_->inode(id);
     if (node.type != 1) fail(EISDIR, "open requires a regular file");
     if (flags & O_DIRECTORY) fail(ENOTDIR, "open requires a directory");
-    if (flags & O_TRUNC) {
-        if ((flags & O_ACCMODE) == O_RDONLY) fail(EACCES, "read-only truncate");
-        impl_->transaction([&] { impl_->resize(node,0); impl_->save_inode(id,node); });
-    }
-    return impl_->pin(id,flags);
+    return impl_->pin(flags,[&] {
+        if (flags & O_TRUNC) {
+            if ((flags & O_ACCMODE) == O_RDONLY) fail(EACCES, "read-only truncate");
+            impl_->transaction([&] { impl_->resize(node,0); impl_->save_inode(id,node); });
+        }
+        return id;
+    });
 }
 void Image::release(Handle handle) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->file(handle).inode;

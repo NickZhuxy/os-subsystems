@@ -80,6 +80,26 @@ void addressing_and_truncation() {
     }
     clean(t.image());
 }
+void exhausted_handles() {
+    Temporary t;
+    format(t.image());
+    Image fs(t.image());
+    auto first = fs.create_open("/keep",0600,O_RDWR);
+    fs.write(first,0,Bytes{42});
+    for (int i=1; i<65536; ++i) fs.open("/keep",O_RDONLY);
+    error(EMFILE,[&]{ fs.open("/keep",O_WRONLY|O_TRUNC); });
+    error(EMFILE,[&]{ fs.create_open("/new",0600,O_RDWR); });
+    bool created = true;
+    try { fs.stat("/new"); } catch (const std::system_error& e) {
+        CHECK(e.code().value()==ENOENT);
+        created = false;
+    }
+    std::cout << "EMFILE: existing bytes=" << fs.fstat(first).size << " new path=" << created << '\n';
+    CHECK(!created);
+    CHECK(fs.read(first,0,1)==Bytes{42});
+    fs.release(first);
+    fs.release(fs.create_open("/new",0600,O_RDWR));
+}
 void failed_transaction() {
     Temporary t; os::fs::format(t.image(),32,8);
     {
@@ -154,7 +174,7 @@ void corruption_detection() {
 }
 }
 int main() {
-    try { namespace_operations(); addressing_and_truncation(); failed_transaction(); bitmap_boundaries(); randomized_and_concurrent(); corruption_detection();
+    try { namespace_operations(); addressing_and_truncation(); failed_transaction(); exhausted_handles(); bitmap_boundaries(); randomized_and_concurrent(); corruption_detection();
         std::cout << "filesystem: namespace, sparse pointers, ENOSPC rollback, 500 oracle operations, 4 threads, 6 corruptions passed\n";
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

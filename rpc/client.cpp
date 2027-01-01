@@ -6,7 +6,7 @@
 #include <sys/socket.h>
 #include <algorithm>
 #include <array>
-#include <unordered_map>
+#include <utility>
 
 namespace os::rpc {
 Fd connect_loopback(std::uint16_t port, std::chrono::milliseconds timeout) {
@@ -42,7 +42,9 @@ struct Client {
     std::size_t offset = 0, sent = 0, completed = 0;
     std::uint64_t next_id = 1;
     std::uint32_t watched = EPOLLIN;
-    std::unordered_map<std::uint64_t, Clock::time_point> pending;
+    // The load API bounds this list to 256 entries. Reuse storage across
+    // completions. IDs may complete out of order, including after a refill.
+    std::vector<std::pair<std::uint64_t,Clock::time_point>> pending;
 };
 // One load loop owns this scratch space. No view survives a refill.
 struct Scratch {
@@ -74,7 +76,7 @@ void refill(Client& client, const LoadOptions& options, std::size_t index, std::
         encode_into(scratch.wire,scratch.request);
         const auto& bytes = scratch.wire;
         // Queue time includes any subsequent client-side send backpressure.
-        client.pending.emplace(id, Clock::now());
+        client.pending.emplace_back(id, Clock::now());
         client.output.insert(client.output.end(), bytes.begin(), bytes.end());
         ++client.sent;
     }
@@ -110,7 +112,8 @@ void read(Client& client, const LoadOptions& options, std::size_t index, std::si
         std::size_t consumed = 0;
         while (auto parsed = decode_view(std::span(client.input).subspan(consumed))) {
             auto& frame = parsed->frame;
-            auto pending = client.pending.find(frame.id);
+            auto pending = std::find_if(client.pending.begin(),client.pending.end(),
+                [&](const auto& item) { return item.first == frame.id; });
             if (frame.type != Type::response || pending == client.pending.end() ||
                 !matches(frame,options.payload_size,index))
                 throw std::runtime_error("invalid response type, ID, or payload");
@@ -118,7 +121,8 @@ void read(Client& client, const LoadOptions& options, std::size_t index, std::si
             if (now - pending->second >= options.timeout) throw std::runtime_error("late response");
             if (samples) samples->push_back({index, frame.id,
                 std::chrono::duration<double, std::micro>(now - pending->second).count()});
-            client.pending.erase(pending);
+            *pending = client.pending.back();
+            client.pending.pop_back();
             ++client.completed;
             consumed += parsed->consumed;
         }

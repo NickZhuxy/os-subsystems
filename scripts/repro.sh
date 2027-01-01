@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
-destination=${1:-/src/results/m7-final}
-mkdir -p "$destination"
+destination=${1:-/src/results/$(date -u +%Y%m%dT%H%M%SZ)-repro}
+mkdir "$destination"
+echo "$destination"
 for run in a b; do
     cmake -S /src -B "/build/repro-$run" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
     cmake --build "/build/repro-$run" --parallel 4

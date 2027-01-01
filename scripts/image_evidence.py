@@ -11,11 +11,15 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument("--output", type=Path, default=Path("results/m7-final"))
+parser.add_argument("--image", default="os-subsystems:local")
+parser.add_argument("--output", type=Path, default=Path("results") / dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ-image"))
 args = parser.parse_args()
 destination = (root / args.output).resolve()
 destination.mkdir(parents=True, exist_ok=True)
-image = "os-subsystems:local"
+for name in ("image.json", "runtime-smoke.log", "runtime-binaries.sha256"):
+    if (destination/name).exists():
+        raise FileExistsError(destination/name)
+image = args.image
 command = ["docker", "image", "inspect", image]
 inspection = json.loads(subprocess.check_output(command, text=True))[0]
 smoke_command = ["docker", "run", "--rm", "-v", f"{root}/scripts/runtime-smoke.sh:/smoke.sh:ro", image, "sh", "/smoke.sh"]

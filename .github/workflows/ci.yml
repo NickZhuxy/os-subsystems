@@ -25,4 +25,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: make image
       - run: docker run --rm -v "$PWD/scripts/runtime-smoke.sh:/smoke.sh:ro" os-subsystems:local sh /smoke.sh
-      - run: python3 scripts/image_evidence.py
+      - name: Compare installed executables with two clean builds
+        run: |
+          make repro REPRO_DIR=/src/results/ci-repro
+          python3 scripts/image_evidence.py --output results/ci-image
+          diff -u results/ci-repro/binaries-a.sha256 results/ci-image/runtime-binaries.sha256

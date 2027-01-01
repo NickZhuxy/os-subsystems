@@ -157,6 +157,24 @@ void backpressure_and_limits() {
     std::this_thread::sleep_for(30ms);
     for (std::uint64_t i = 1; i <= 16; ++i) { auto reply = peer.receive(); CHECK(reply.id == i && reply.body == body); }
     running.finish();
+    // More than 16 frames, with a partial final frame per 64 KiB read.
+    // The tiny send buffer forces retries across frame boundaries.
+    Running gathered(options);
+    Peer reader(gathered.server.port());
+    batch.clear();
+    for (std::uint64_t i=1; i<=128; ++i) {
+        auto frame = encode({Type::request,i,echo_request(Bytes(2048,static_cast<std::uint8_t>(i)))});
+        batch.insert(batch.end(),frame.begin(),frame.end());
+    }
+    reader.send(batch);
+    CHECK(shutdown(reader.fd.get(),SHUT_WR)==0);
+    std::this_thread::sleep_for(30ms);
+    for (std::uint64_t i=1; i<=128; ++i) {
+        auto reply = reader.receive();
+        CHECK(reply.id==i && reply.body==Bytes(2048,static_cast<std::uint8_t>(i)));
+    }
+    reader.closed();
+    gathered.finish();
     options.max_inflight = 2;
     Running limited(options);
     Peer many(limited.server.port());

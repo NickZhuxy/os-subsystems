@@ -22,15 +22,52 @@ flowchart LR
 
 | Component | Status | Results |
 | --- | --- | --- |
-| Docker and continuous integration (CI) | Local ARM64 tests and GitHub x86-64 CI pass | Image and binary measurements below |
+| Docker and continuous integration (CI) | Local ARM64 tests pass. See the earlier x86-64 CI run. | Image and binary measurements below |
 | Remote procedure call (RPC) service | Implemented and tested | Saved loopback measurements below |
 | Scheduler simulator | Implemented and tested | Saved simulation results below |
 | Demand paging | Implemented and tested | Synthetic and captured-trace results below |
 | Inode file system | Implemented and tested, including a FUSE mount | Structural checks and crash results below |
-| Synchronization primitives | Implemented and tested | Contention results below; race and deadlock reproductions remain open |
-| Profiling case studies | Two changes measured | VM locality and file-system bitmap results below |
+| Synchronization primitives | Implemented and tested | See the [concurrency audit](docs/concurrency-audit.md). A deadlock remains unconfirmed. |
+| Profiling case studies | Three changes measured | VM locality and file-system bitmap results below |
 
-## Measured results
+## Linux ARM64 results from January 2027
+
+The host was an Apple M4 with 16 GiB of RAM. Docker used a shared Linux virtual machine.
+Each container had a limit of four CPUs and 4 GiB of memory. The compiler was Clang 19.1.7.
+See the [host data](results/20270101T042238Z-rpc-endpoints/host.txt) and the [compiler options](results/20270101T042238Z-rpc-endpoints/candidate/env.json).
+
+The RPC test used 256 loopback connections. Each connection had one outstanding request.
+The payload was 64 bytes. Each connection used 50 warmup requests and 500 measured requests.
+The client included time in its send queue. Each version had 20 runs and 2,560,000 measured requests.
+The test order changed after each pair. The table gives the median of each metric across runs.
+
+| Metric | Original | New server and client | Evidence |
+| --- | ---: | ---: | --- |
+| RPC median latency | 0.602 ms | 0.531 ms | [Paired results](results/20270101T042238Z-rpc-endpoints/summary.json) |
+| RPC 99th percentile | 1.026 ms | 1.084 ms | [All runs](results/20270101T042238Z-rpc-endpoints/summary.json) |
+| RPC requests per second | 414,471 | 452,265 | [All runs](results/20270101T042238Z-rpc-endpoints/summary.json) |
+| VM aging scan, modeled L1 data misses | 3,774,197 | 225,206 | [Cachegrind results](results/20270101T043036Z-perf/comparison.json) |
+| VM aging scan, native median time | 89.910 ms | 62.512 ms | [Seven runs](results/20270101T043036Z-perf/comparison.json) |
+| File system block reads per space query | 8,435 | 2 | [Block counts](results/20270101T043036Z-perf/comparison.json) |
+
+Both RPC versions had a median below 1 ms in every run at this setting.
+All requests passed the ID and data checks. The slowest new request took 51.086 ms.
+The results do not show a consistent decrease in tail latency.
+See the [RPC analysis](docs/rpc-optimization.md) for the separate server tests and all six settings.
+The VM comparison starts at commit 3424232. The modeled run used 200,000 accesses.
+Each native run used 1,000,000 accesses. The file system test used 20 queries for the block counts.
+[Hardware counters](docs/hardware-profiling.md) were unavailable.
+
+The [directory test](docs/debugging/directory-snapshot.md) found a race between two reads.
+One lock now protects both reads. A separate [swap test](docs/virtual-memory.md) checks recovery after I/O errors.
+The [test log](results/20270101T042807Z-validation/test.log) shows 52 passes in four builds.
+All four builds passed the mount and process tests.
+The [ARM64 image](results/20270101T043050Z-image/image.json) has 105,014,784 bytes of uncompressed layer archives.
+Compressed layers total 30,706,668 bytes. Docker reports 142 MB.
+The [runtime hashes](results/20270101T043050Z-image/runtime-binaries.sha256) match
+[build A](results/20270101T043050Z-image/clean/binaries-a.sha256) and [build B](results/20270101T043050Z-image/clean/binaries-b.sha256) for all 11 programs.
+
+## Historical results from October 2026
 
 Measurements were made on 2026-10-13. The host was an Apple M4 with 16 GiB RAM.
 Docker Desktop used a Linux ARM64 virtual machine (VM) with 10 logical CPUs.
@@ -300,6 +337,22 @@ check also need Python 3 on the host.
    ```sh
    python3 scripts/check_profiles.py
    ```
+
+10. Repeat the RPC comparisons from a full Git clone.
+
+    ```sh
+    for mode in baseline optimized confirm endpoints; do sh scripts/repeat_rpc.sh "$mode"; done
+    ```
+
+11. Check the new profiling results.
+
+    ```sh
+    python3 scripts/check_profiles.py --results results/20270101T043036Z-perf
+    ```
+
+12. Follow the [profiling procedure](docs/profiling.md) to repeat both workloads.
+
+13. Follow the [audit procedure](docs/concurrency-audit.md) to repeat the stress tests.
 
 ## Design and evidence
 

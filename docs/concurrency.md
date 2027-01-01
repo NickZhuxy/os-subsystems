@@ -94,11 +94,9 @@ The mutex-only workload counts one protected increment as one operation.
 Cases use 1, 2, 4, and 8 threads, three repetitions, and a fixed shuffled order.
 The shared Docker VM and four-CPU limit constrain what these timings establish.
 
-## Bug evidence still required
+## Evidence after the audit
 
-The initial synchronization stress run passed ThreadSanitizer. No real data race
-or deadlock has yet been reproduced in these primitives. Therefore the handover's
-requirement for a race fix and a deadlock fix is still open. The actual FUSE EOF
-undefined behavior and the Valgrind loader livelock are recorded separately;
-neither is relabeled to satisfy that requirement. No deliberately broken example
-is presented as a discovered project defect.
+The [audit](concurrency-audit.md) records the directory snapshot race, the
+launch failure and five rounds of extended testing. No C++ data race or
+deadlock was reproduced. The FUSE EOF contract violation and Valgrind
+loader livelock remain separate findings.

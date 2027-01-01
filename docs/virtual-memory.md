@@ -84,3 +84,33 @@ compressed, and a file-size limit prevents uncontrolled trace growth.
 `read` or `write`; read values are empty, and write values range from 0 to 255.
 Fault and TLB rates are counters divided by modeled accesses. The reported
 elapsed time includes the oracle and is not a standalone paging speed benchmark.
+
+## Recovery after swap errors
+
+At b896cae the FIFO selector removed its front before a dirty write could
+fail. All policies also cleared the old mapping before reading directly into
+its frame. An EIO after a half read then left inconsistent ownership.
+[Four failures in six cases](../results/20270101T042720Z-swap/before.log)
+came from injecting a failed pwrite or a short pread followed by EIO at the
+system call boundary. No production code was changed to cause the failure.
+
+The new fault path reads the incoming page into 4 KiB of scratch space,
+writes any dirty victim and reserves FIFO storage before changing ownership.
+This costs an extra copy on swap-in. The mapping and bytes remain usable for
+retry. Attempt counters and Clock reference state may still change on error.
+The [first fix](../results/20270101T042720Z-swap/after.log) passed the ownership
+checks but review found a redundant second read. The [final regression](../results/20270101T042720Z-swap/final.log)
+also checks the exact number of successful reads. For the original failure
+use the original harness from 81a44f5. Run in Bash from the project root.
+
+```sh
+mkdir -p work
+for rev in b896cae 81a44f5 aeff712; do
+  tree=$(mktemp -d "$PWD/work/swap.XXXXXX")
+  git archive "$rev" include vm | tar xf - -C "$tree"
+  testrev=81a44f5
+  if [ "$rev" = aeff712 ]; then testrev=aeff712; fi
+  git show "$testrev:tests/swap_error.cpp" > "$tree/swap_error.cpp"
+  docker run --rm --cpus=4 --memory=4g -v "$tree:/src:ro" os-subsystems-dev:local sh -c 'clang++ -std=c++20 -g -O2 -Iinclude -Ivm/include swap_error.cpp vm/vm.cpp -Wl,--wrap=pread,--wrap=pwrite -o /tmp/swap && /tmp/swap'
+done
+```

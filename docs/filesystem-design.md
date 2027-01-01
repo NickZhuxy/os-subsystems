@@ -112,3 +112,12 @@ fusermount3 -u /tmp/mount
 2 for findings, and 1 for invalid command-line use. `fs_mount` stays in the
 foreground. CLI `write` changes an existing file at `--offset`; `put` truncates
 or creates the file. A multi-chunk CLI transfer is not one atomic operation.
+
+## Error boundaries and snapshot consistency
+
+The [callback regression](debugging/directory-snapshot.md) shows why a handle
+must get its metadata and entries from one Image::snapshot operation.
+The [failure tests](concurrency-audit.md) also cover allocation of the handle
+before destructive changes and a regular-file lock before CLI export truncation.
+This protects the live image through aliases. Export to another unlocked
+file still replaces its contents. Image writes remain non-journaled.

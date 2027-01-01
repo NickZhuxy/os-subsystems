@@ -12,7 +12,29 @@ same pinned toolchain. It strips and hashes installed binaries. Both builds and
 the runtime image have matching hashes. This verifies repeatable binaries in
 this environment, not reproducible OCI metadata or cross-architecture identity.
 
-## Current measurements
+## January 2027
+
+The [ARM64 image](../results/20270101T043050Z-image/image.json) at aeff712 ran as
+65534:65534. The uncompressed layer archives total 105,014,784 bytes, gzip
+blobs 30,706,668 bytes, image ls 142 MB and inspect 30,710,618 bytes.
+The [runtime smoke test](../results/20270101T043050Z-image/runtime-smoke.log)
+passed. The [clean builds](../results/20270101T043050Z-image/clean/) and
+[runtime](../results/20270101T043050Z-image/runtime-binaries.sha256) agree for
+11 programs. The host checkout prefix in the shared logs is shown as $PWD.
+Local test logs show the same substitution.
+
+```sh
+make test
+tag=os-subsystems:audit-$(git rev-parse --short HEAD)
+make image RUNTIME_IMAGE="$tag"
+d=results/$(date -u +%Y%m%dT%H%M%SZ)-image
+mkdir "$d"
+make repro REPRO_DIR="/src/$d/clean"
+python3 scripts/image_evidence.py --image "$tag" --output "$d"
+diff -u "$d/clean/binaries-a.sha256" "$d/runtime-binaries.sha256"
+```
+
+## October 2026 measurements
 
 `results/m7-final/` records 104,949,248 uncompressed layer-tar bytes, 30,700,562
 compressed layer-blob bytes, and 142 MB of Docker-reported disk use. All eleven
@@ -34,7 +56,7 @@ The host-side `scripts/image_evidence.py` exports the local image with `docker
 image save`. It reads each layer from the manifest, decompresses gzip layers,
 and counts the full uncompressed tar stream. It records every layer and both
 Docker CLI observations. The initial checkpoint remains in `results/m7/image.json`;
-new measurements default to `results/m7-final/image.json`.
+the October final record is in `results/m7-final/image.json`. New runs use timestamped directories.
 
 The measured layer archives total 103,430,144 bytes. The compressed layer blobs
 total 30,284,053 bytes. Neither is interchangeable with 140 MB of reported local
@@ -65,7 +87,7 @@ gh run view 38491239779 --repo NickZhuxy/os-subsystems --json databaseId,headSha
 gh run view 38491239779 --repo NickZhuxy/os-subsystems --log
 ```
 
-`results/validation/final-sanitizers.log` contains the current successful four-build
+`results/validation/final-sanitizers.log` contains the October successful four-build
 test run: eleven tests per configuration, 44 passes, no skips. `final-summary.json`
 records source file hashes and scope. The ARM64 runtime builder also executes the
 non-mounted tests before installing the programs; its FUSE mount test is skipped

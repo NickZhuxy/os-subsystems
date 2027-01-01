@@ -68,3 +68,12 @@ measured requests and 50 warmup requests per connection.
 
 Reference: [Linux epoll manual](https://man7.org/linux/man-pages/man7/epoll.7.html).
 The code is original; the manual defines the API semantics.
+
+## January comparison
+
+The original make bench command remains available. The new
+[comparison procedure](rpc-optimization.md) alternates revisions and checks
+every raw sample. Both endpoints skip redundant interest changes. A server
+write pass can gather up to 16 replies within the original byte budget.
+The [final diagnostic](../results/20270101T042807Z-validation/calls.log)
+shows both endpoints with the probes enabled.

@@ -1,0 +1,25 @@
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/base
+ninja: Entering directory `/build/base'
+[1/8] Building CXX object rpc/CMakeFiles/rpc_server.dir/server_main.cpp.o
+[2/8] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[3/8] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[4/8] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[5/8] Linking CXX static library rpc/libos_rpc.a
+[6/8] Linking CXX executable rpc/rpc_server
+[7/8] Building CXX object rpc/CMakeFiles/rpc_bench.dir/bench_main.cpp.o
+[8/8] Linking CXX executable rpc/rpc_bench

@@ -21,18 +21,22 @@ std::uint64_t get_u64(std::span<const std::uint8_t> bytes) {
     if (bytes.size() != 8) throw std::invalid_argument("u64 requires 8 bytes");
     return get(bytes);
 }
-Bytes encode(const Frame& frame) {
+void encode_into(Bytes& out, const Frame& frame) {
     if (frame.body.size() > max_payload || frame.id == 0 ||
         frame.type < Type::request || frame.type > Type::error)
         throw std::invalid_argument("invalid frame");
-    Bytes out;
+    out.clear();
     out.reserve(header_size + frame.body.size());
     put(out, magic, 4); put(out, 1, 2); put(out, static_cast<unsigned>(frame.type), 2);
     put(out, frame.id, 8); put(out, frame.body.size(), 4);
     out.insert(out.end(), frame.body.begin(), frame.body.end());
+}
+Bytes encode(const Frame& frame) {
+    Bytes out;
+    encode_into(out,frame);
     return out;
 }
-std::optional<Decoded> decode(std::span<const std::uint8_t> input) {
+std::optional<DecodedView> decode_view(std::span<const std::uint8_t> input) {
     if (input.size() < header_size) return std::nullopt;
     if (get(input.first(4)) != magic || get(input.subspan(4, 2)) != 1)
         throw std::invalid_argument("invalid magic or version");
@@ -43,8 +47,13 @@ std::optional<Decoded> decode(std::span<const std::uint8_t> input) {
         throw std::invalid_argument("invalid type, ID, or length");
     auto total = header_size + static_cast<std::size_t>(length);
     if (input.size() < total) return std::nullopt;
-    return Decoded{Frame{static_cast<Type>(type), id,
-        Bytes(input.begin() + header_size, input.begin() + total)}, total};
+    return DecodedView{{static_cast<Type>(type),id,input.subspan(header_size,length)},total};
+}
+std::optional<Decoded> decode(std::span<const std::uint8_t> input) {
+    auto view = decode_view(input);
+    if (!view) return std::nullopt;
+    auto& f = view->frame;
+    return Decoded{{f.type,f.id,Bytes(f.body.begin(),f.body.end())},view->consumed};
 }
 Bytes echo_request(std::span<const std::uint8_t> body) {
     Bytes request{1};

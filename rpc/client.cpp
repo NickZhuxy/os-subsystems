@@ -44,20 +44,35 @@ struct Client {
     std::uint32_t watched = EPOLLIN;
     std::unordered_map<std::uint64_t, Clock::time_point> pending;
 };
-Bytes payload(std::size_t size, std::size_t connection, std::uint64_t id) {
-    Bytes bytes(size);
-    for (std::size_t i = 0; i < size; ++i)
-        bytes[i] = static_cast<std::uint8_t>((id >> ((i % 8) * 8)) ^ (connection + i * 31));
-    return bytes;
+// One load loop owns this scratch space. No view survives a refill.
+struct Scratch {
+    Frame request{Type::request,0,{}};
+    Bytes wire;
+};
+std::uint8_t payload_byte(std::size_t i, std::size_t connection, std::uint64_t id) {
+    return static_cast<std::uint8_t>((id >> ((i % 8) * 8)) ^ (connection + i * 31));
 }
-void refill(Client& client, const LoadOptions& options, std::size_t index, std::size_t target) {
+bool matches(FrameView frame, std::size_t size, std::size_t index) {
+    if (frame.body.size() != size) return false;
+    for (std::size_t i=0; i<size; ++i)
+        if (frame.body[i] != payload_byte(i,index,frame.id)) return false;
+    return true;
+}
+void refill(Client& client, const LoadOptions& options, std::size_t index, std::size_t target,
+            Scratch& scratch) {
     if (client.offset) {
         client.output.erase(client.output.begin(), client.output.begin() + client.offset);
         client.offset = 0;
     }
     while (client.sent < target && client.pending.size() < options.pipeline) {
         auto id = client.next_id++;
-        auto bytes = encode({Type::request, id, echo_request(payload(options.payload_size, index, id))});
+        scratch.request.id = id;
+        auto& body = scratch.request.body;
+        body.resize(1 + options.payload_size);
+        body.front() = 1; // Echo method.
+        for (std::size_t i=0; i<options.payload_size; ++i) body[i+1] = payload_byte(i,index,id);
+        encode_into(scratch.wire,scratch.request);
+        const auto& bytes = scratch.wire;
         // Queue time includes any subsequent client-side send backpressure.
         client.pending.emplace(id, Clock::now());
         client.output.insert(client.output.end(), bytes.begin(), bytes.end());
@@ -93,11 +108,11 @@ void read(Client& client, const LoadOptions& options, std::size_t index, std::si
         budget -= static_cast<std::size_t>(count);
         client.input.insert(client.input.end(), buffer.begin(), buffer.begin() + count);
         std::size_t consumed = 0;
-        while (auto parsed = decode(std::span(client.input).subspan(consumed))) {
+        while (auto parsed = decode_view(std::span(client.input).subspan(consumed))) {
             auto& frame = parsed->frame;
             auto pending = client.pending.find(frame.id);
             if (frame.type != Type::response || pending == client.pending.end() ||
-                frame.body != payload(options.payload_size, index, frame.id))
+                !matches(frame,options.payload_size,index))
                 throw std::runtime_error("invalid response type, ID, or payload");
             auto now = Clock::now();
             if (now - pending->second >= options.timeout) throw std::runtime_error("late response");
@@ -130,6 +145,7 @@ LoadResult load(const LoadOptions& options) {
         if (epoll_ctl(epoll.get(), EPOLL_CTL_ADD, clients[i].fd.get(), &event) < 0)
             os::system_error("epoll add client");
     }
+    Scratch scratch;
     LoadResult result;
     result.samples.reserve(options.connections * options.requests_per_connection);
     auto phase = [&](std::size_t target, bool measure) {
@@ -147,7 +163,7 @@ LoadResult load(const LoadOptions& options) {
         };
         for (std::size_t i = 0; i < clients.size(); ++i) {
             clients[i].sent = 0; clients[i].completed = 0;
-            refill(clients[i], options, i, target); write(clients[i]); update(i);
+            refill(clients[i], options, i, target, scratch); write(clients[i]); update(i);
         }
         std::array<epoll_event, 256> events{};
         std::size_t finished = target == 0 ? clients.size() : 0;
@@ -161,7 +177,7 @@ LoadResult load(const LoadOptions& options) {
                 if (events[e].events & EPOLLERR) throw std::runtime_error("socket error during load");
                 if (events[e].events & (EPOLLIN | EPOLLHUP | EPOLLRDHUP))
                     read(client, options, index, target, measure ? &result.samples : nullptr);
-                refill(client, options, index, target);
+                refill(client, options, index, target, scratch);
                 write(client); update(index);
                 if (!was_done && client.completed == target) ++finished;
             }

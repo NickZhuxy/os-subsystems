@@ -105,7 +105,7 @@ struct Server::Impl {
         connection.output.push_back({std::move(bytes), 0, id});
         return true;
     }
-    bool dispatch(Connection& connection, Frame frame) {
+    bool dispatch(Connection& connection, FrameView frame) {
         if (frame.type != Type::request || connection.inflight.size() >= options.max_inflight ||
             !connection.inflight.insert(frame.id).second) return false;
         try {
@@ -144,9 +144,9 @@ struct Server::Impl {
             connection.input.insert(connection.input.end(), buffer.begin(), buffer.begin() + size);
             std::size_t consumed = 0;
             try {
-                while (auto parsed = decode(std::span(connection.input).subspan(consumed))) {
+                while (auto parsed = decode_view(std::span(connection.input).subspan(consumed))) {
                     consumed += parsed->consumed;
-                    if (!dispatch(connection, std::move(parsed->frame))) return false;
+                    if (!dispatch(connection, parsed->frame)) return false;
                 }
             } catch (const std::invalid_argument&) { return false; }
             if (consumed) {

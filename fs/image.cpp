@@ -18,10 +18,11 @@ struct Image::Impl : disk::Reader {
     struct OpenFile { std::uint32_t inode; int flags; };
     std::unordered_map<Handle, OpenFile> handles;
     std::vector<std::size_t> open_counts;
+    std::vector<std::uint64_t> lookups;
     std::uint32_t allocation_hint;
     Handle next_handle = 1;
     IoStatistics io;
-    explicit Impl(const std::string& path) : Reader(path, true), open_counts(super.inodes), allocation_hint(super.data_start) {
+    explicit Impl(const std::string& path) : Reader(path, true), open_counts(super.inodes), lookups(super.inodes), allocation_hint(super.data_start) {
         if (inode(1).type != 2) fail(EIO, "root is not a directory");
     }
     Block read_block(std::uint32_t id) {
@@ -241,24 +242,32 @@ struct Image::Impl : disk::Reader {
         }
         return result;
     }
-    std::uint32_t resolve(const std::string& path) {
-        std::uint32_t current = 1;
-        for (const auto& name : components(path)) {
+    std::uint32_t resolve(const ImagePath& path) {
+        std::uint32_t current = path.base;
+        if (path.direct || current != 1) {
+            if (!current || current >= open_counts.size() || (current != 1 && !open_counts[current]))
+                fail(ESTALE,"inode is not pinned");
+            if (path.direct) return current;
+        }
+        for (const auto& name : components(path.suffix)) {
             auto slot = find(inode(current),name);
             if (!slot) fail(ENOENT, "path does not exist"); current = slot->entry.inode;
         }
         auto node = inode(current);
-        if (path.back() == '/' && node.type != 2) fail(ENOTDIR, "trailing slash requires a directory");
+        if (path.suffix.back() == '/' && node.type != 2) fail(ENOTDIR, "trailing slash requires a directory");
         return current;
     }
-    std::pair<std::uint32_t,std::string> parent(const std::string& path) {
-        auto names = components(path);
+    std::pair<std::uint32_t,std::string> parent(const ImagePath& path) {
+        auto names = components(path.suffix);
         if (names.empty()) fail(EBUSY, "cannot change root");
         auto name = names.back(); names.pop_back();
         if (name == "." || name == "..") fail(EINVAL, "cannot change dot entries");
         std::string prefix = "/";
         for (const auto& part : names) prefix += part + '/';
-        auto id = resolve(prefix);
+        ImagePath parent_path(prefix);
+        parent_path.base = path.base;
+        auto id = resolve(parent_path);
+        if (!inode(id).links) fail(ENOENT, "parent removed");
         if (inode(id).type != 2) fail(ENOTDIR, "parent is not a directory");
         return {id,name};
     }
@@ -277,9 +286,9 @@ struct Image::Impl : disk::Reader {
         std::array<std::uint8_t,disk::directory_record_size> bytes{};
         write_data(node,slot->offset,bytes); save_inode(parent,node);
     }
-    std::uint32_t create_node(const std::string& path, std::uint16_t type, std::uint16_t mode) {
+    std::uint32_t create_node(const ImagePath& path, std::uint16_t type, std::uint16_t mode) {
         auto [parent_id,name] = parent(path);
-        if (type == 1 && path.back() == '/') fail(ENOTDIR, "file path has trailing slash");
+        if (type == 1 && path.suffix.back() == '/') fail(ENOTDIR, "file path has trailing slash");
         if (find(inode(parent_id),name)) fail(EEXIST, "entry exists");
         auto id = allocate_inode(type,mode);
         if (type == 2) {
@@ -337,20 +346,44 @@ Image::~Image() {
     try {
         std::unordered_set<std::uint32_t> ids;
         for (const auto& [handle,file] : impl_->handles) { (void)handle; ids.insert(file.inode); }
+        for (std::uint32_t id=2; id<impl_->lookups.size(); ++id)
+            if (impl_->lookups[id]) ids.insert(id);
         impl_->handles.clear(); std::fill(impl_->open_counts.begin(),impl_->open_counts.end(),0);
         impl_->transaction([&] { for (auto id : ids) { auto node = impl_->inode(id); if (!node.links) impl_->free_inode(id,node); } });
     } catch (...) { /* An I/O failure remains discoverable by offline fsck. */ }
 }
-Stat Image::stat(const std::string& path) {
+Stat Image::lookup(const ImagePath& path) {
+    std::lock_guard lock(impl_->mutex);
+    auto id = impl_->resolve(path);
+    auto result = disk::stat(id,impl_->inode(id));
+    if (id != 1) {
+        auto& refs = impl_->lookups.at(id);
+        if (refs == UINT64_MAX) fail(EOVERFLOW,"lookup count limit");
+        if (!refs++) ++impl_->open_counts[id];
+    }
+    return result;
+}
+void Image::forget(std::uint32_t id, std::uint64_t count) {
+    std::lock_guard lock(impl_->mutex);
+    if (id == 1 || !count) return;
+    auto& refs = impl_->lookups.at(id);
+    if (count > refs) fail(EINVAL,"unbalanced forget");
+    refs -= count;
+    if (!refs && !--impl_->open_counts[id]) {
+        auto node = impl_->inode(id);
+        if (!node.links) impl_->transaction([&] { impl_->free_inode(id,node); });
+    }
+}
+Stat Image::stat(const ImagePath& path) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->resolve(path); return disk::stat(id,impl_->inode(id));
 }
 Stat Image::fstat(Handle handle) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->file(handle).inode; return disk::stat(id,impl_->inode(id));
 }
-void Image::create(const std::string& path, std::uint16_t mode) {
+void Image::create(const ImagePath& path, std::uint16_t mode) {
     std::lock_guard lock(impl_->mutex); impl_->transaction([&] { impl_->create_node(path,1,mode); });
 }
-Handle Image::create_open(const std::string& path, std::uint16_t mode, int flags) {
+Handle Image::create_open(const ImagePath& path, std::uint16_t mode, int flags) {
     std::lock_guard lock(impl_->mutex);
     return impl_->pin(flags,[&] {
         std::uint32_t id = 0;
@@ -358,7 +391,7 @@ Handle Image::create_open(const std::string& path, std::uint16_t mode, int flags
         return id;
     });
 }
-Handle Image::open(const std::string& path, int flags) {
+Handle Image::open(const ImagePath& path, int flags) {
     std::lock_guard lock(impl_->mutex);
     auto id = impl_->resolve(path);
     auto node = impl_->inode(id);
@@ -387,7 +420,7 @@ std::size_t Image::write(Handle handle, std::uint64_t offset, std::span<const st
     if (file.flags & O_APPEND) offset = node.size;
     impl_->transaction([&] { impl_->write_data(node,offset,bytes); impl_->save_inode(file.inode,node); }); return bytes.size();
 }
-void Image::truncate(const std::string& path, std::uint64_t size) {
+void Image::truncate(const ImagePath& path, std::uint64_t size) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->resolve(path); auto node = impl_->inode(id);
     if (node.type != 1) fail(EISDIR, "truncate requires a file");
     impl_->transaction([&] { impl_->resize(node,size); impl_->save_inode(id,node); });
@@ -396,41 +429,41 @@ void Image::ftruncate(Handle handle, std::uint64_t size) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->file(handle,true).inode; auto node = impl_->inode(id);
     impl_->transaction([&] { impl_->resize(node,size); impl_->save_inode(id,node); });
 }
-void Image::unlink(const std::string& path) {
+void Image::unlink(const ImagePath& path) {
     std::lock_guard lock(impl_->mutex);
     impl_->transaction([&] {
         auto id = impl_->resolve(path); auto [parent,name] = impl_->parent(path);
         impl_->drop_link(id,false,parent); impl_->remove_entry(parent,name);
     });
 }
-void Image::mkdir(const std::string& path, std::uint16_t mode) {
+void Image::mkdir(const ImagePath& path, std::uint16_t mode) {
     std::lock_guard lock(impl_->mutex); impl_->transaction([&] { impl_->create_node(path,2,mode); });
 }
-void Image::rmdir(const std::string& path) {
+void Image::rmdir(const ImagePath& path) {
     std::lock_guard lock(impl_->mutex);
     impl_->transaction([&] {
         auto id = impl_->resolve(path); auto [parent,name] = impl_->parent(path);
         impl_->drop_link(id,true,parent); impl_->remove_entry(parent,name);
     });
 }
-void Image::link(const std::string& source, const std::string& destination) {
+void Image::link(const ImagePath& source, const ImagePath& destination) {
     std::lock_guard lock(impl_->mutex);
     impl_->transaction([&] {
         auto id = impl_->resolve(source); auto node = impl_->inode(id);
         if (node.type != 1) fail(EPERM,"directory hard links are forbidden");
         auto [parent,name] = impl_->parent(destination);
-        if (destination.back() == '/') fail(ENOTDIR,"file destination has trailing slash");
+        if (destination.suffix.back() == '/') fail(ENOTDIR,"file destination has trailing slash");
         if (node.links == std::numeric_limits<std::uint32_t>::max()) fail(EMLINK,"link count limit");
         impl_->add_entry(parent,name,id); ++node.links; node.ctime = disk::timestamp(); impl_->save_inode(id,node);
     });
 }
-void Image::rename(const std::string& source, const std::string& destination) {
+void Image::rename(const ImagePath& source, const ImagePath& destination) {
     std::lock_guard lock(impl_->mutex);
     impl_->transaction([&] {
         auto id = impl_->resolve(source); auto node = impl_->inode(id);
         auto [old_parent,old_name] = impl_->parent(source);
         auto [new_parent,new_name] = impl_->parent(destination);
-        if (destination.back() == '/' && node.type != 2) fail(ENOTDIR,"file destination has trailing slash");
+        if (destination.suffix.back() == '/' && node.type != 2) fail(ENOTDIR,"file destination has trailing slash");
         auto target = impl_->find(impl_->inode(new_parent),new_name);
         if (target && target->entry.inode == id) return; // POSIX: two links to the same inode.
         if (node.type == 2) {
@@ -461,10 +494,10 @@ void Image::rename(const std::string& source, const std::string& destination) {
         node.ctime = disk::timestamp(); impl_->save_inode(id,node);
     });
 }
-std::vector<DirectoryEntry> Image::list(const std::string& path) {
+std::vector<DirectoryEntry> Image::list(const ImagePath& path) {
     return snapshot(path).entries;
 }
-DirectorySnapshot Image::snapshot(const std::string& path) {
+DirectorySnapshot Image::snapshot(const ImagePath& path) {
     std::lock_guard lock(impl_->mutex);
     auto id = impl_->resolve(path);
     auto node = impl_->inode(id);
@@ -473,11 +506,11 @@ DirectorySnapshot Image::snapshot(const std::string& path) {
         if (slot.entry.inode) result.entries.push_back(std::move(slot.entry));
     return result;
 }
-void Image::chmod(const std::string& path, std::uint16_t mode) {
+void Image::chmod(const ImagePath& path, std::uint16_t mode) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->resolve(path); auto node = impl_->inode(id);
     impl_->transaction([&] { node.mode = mode & 0777; node.ctime = disk::timestamp(); impl_->save_inode(id,node); });
 }
-void Image::set_mtime(const std::string& path, std::uint64_t nanoseconds) {
+void Image::set_mtime(const ImagePath& path, std::uint64_t nanoseconds) {
     std::lock_guard lock(impl_->mutex); auto id = impl_->resolve(path); auto node = impl_->inode(id);
     impl_->transaction([&] { node.mtime = nanoseconds; node.ctime = disk::timestamp(); impl_->save_inode(id,node); });
 }

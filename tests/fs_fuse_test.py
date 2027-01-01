@@ -136,7 +136,8 @@ if __name__ == "__main__":
     if os.environ.get("OS_FS_TEST_FUSE") != "1":
         print("FUSE test requires OS_FS_TEST_FUSE=1, /dev/fuse, and mount capability")
         raise SystemExit(77)
-    result = run_cases(args.build)
+    from mount_overlap import exercise
+    result = run_cases(args.build, exercise)
     text = json.dumps(result, indent=2) + "\n"
     if args.evidence:
         (args.evidence / "fuse-cases.json").write_text(text)

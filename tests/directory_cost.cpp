@@ -1,6 +1,6 @@
 // Single-thread callback cost, excluding mount setup and kernel transport.
 #define main mount_entry
-#include "../fs/fuse_main.cpp"
+#include "legacy_fuse_adapter.cpp"
 #undef main
 #include <chrono>
 #include <unistd.h>

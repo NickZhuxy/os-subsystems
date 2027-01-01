@@ -1,7 +1,7 @@
-// Exercise the real adapter with a per-thread FUSE context. Pause only at
+// Exercise the historical high-level adapter with a per-thread FUSE context. Pause only at
 // context lookup, outside Image locks. No directory data is mocked.
 #define main mount_entry
-#include "../fs/fuse_main.cpp"
+#include "legacy_fuse_adapter.cpp"
 #undef main
 #include <barrier>
 #include <thread>

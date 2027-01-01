@@ -200,6 +200,33 @@ void concurrent_replace() {
     }
     clean(t.image());
 }
+void lookup_lifetime() {
+    Temporary t;
+    os::fs::format(t.image());
+    {
+        Image fs(t.image());
+        fs.create("/old");
+        auto a = fs.lookup("/old");
+        CHECK(fs.lookup("/old").inode == a.inode);
+        fs.create("/new");
+        fs.rename("/new","/old");
+        auto h = fs.open(ImagePath(a.inode),O_RDWR);
+        CHECK(fs.fstat(h).links == 0);
+        fs.forget(a.inode,2);
+        fs.write(h,0,Bytes{42});
+        CHECK(fs.read(h,0,1) == Bytes{42});
+        CHECK(fs.stat("/old").size == 0);
+        fs.release(h);
+        error(ESTALE,[&]{fs.stat(ImagePath(a.inode));});
+        fs.mkdir("/d");
+        auto d = fs.lookup("/d");
+        fs.rmdir("/d");
+        error(ENOENT,[&]{fs.create(ImagePath(d.inode,"child"));});
+        fs.forget(d.inode,1);
+        error(EINVAL,[&]{fs.stat("");});
+    }
+    clean(t.image());
+}
 void corruption_detection() {
     Temporary t; format(t.image());
     { Image fs(t.image()); auto h = fs.create_open("/x",0644,O_RDWR); fs.write(h,0,Bytes(8192,3)); fs.release(h); }
@@ -223,7 +250,7 @@ void corruption_detection() {
 }
 }
 int main() {
-    try { namespace_operations(); addressing_and_truncation(); failed_transaction(); exhausted_handles(); bitmap_boundaries(); randomized_and_concurrent(); concurrent_replace(); corruption_detection();
+    try { namespace_operations(); addressing_and_truncation(); failed_transaction(); exhausted_handles(); bitmap_boundaries(); randomized_and_concurrent(); concurrent_replace(); lookup_lifetime(); corruption_detection();
         std::cout << "filesystem: namespace, sparse pointers, ENOSPC rollback, 500 oracle operations, 4 threads, 128 replacements, 6 corruptions passed\n";
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

@@ -124,8 +124,6 @@ struct Memory::Impl {
         if (pte.swapped) frame_bytes[selected] = incoming;
         else frame_bytes[selected].fill(0);
         auto& frame = frames[selected];
-        if (pte.swapped) { disk_io(swap.get(), frame_bytes[selected], page, false); ++stats.swap_reads; }
-        else frame_bytes[selected].fill(0);
         frame.page = page; frame.used = frame.referenced = true; frame.age = 128;
         pte.frame = selected; pte.present = true; pte.dirty = false;
         return selected;

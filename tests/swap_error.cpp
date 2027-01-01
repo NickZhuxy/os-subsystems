@@ -40,6 +40,7 @@ int main() {
                 if (!read) memory.write(page_size,73);
                 CHECK(memory.read(0)==42);
                 CHECK(memory.read(page_size)==73);
+                CHECK(memory.statistics().swap_reads==2);
                 memory.validate();
                 std::cout << "PASS policy=" << int(policy) << " read=" << read << '\n';
             } catch (const std::exception& e) {

@@ -1,0 +1,433 @@
+docker run --rm --cpus=4 --memory=4g --security-opt seccomp=unconfined --security-opt apparmor=unconfined --device /dev/fuse --cap-add SYS_ADMIN -e OS_FS_TEST_FUSE=1 --ulimit nofile=65536:65536 -v "$PWD:/checkout:ro" os-subsystems-dev:local sh /checkout/scripts/container.sh sh scripts/test.sh
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/none
+[1/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[2/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[3/56] Building CXX object sched/CMakeFiles/os_sched.dir/scheduler.cpp.o
+[4/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[5/56] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[6/56] Building CXX object vm/CMakeFiles/os_vm.dir/vm.cpp.o
+[7/56] Building CXX object CMakeFiles/os_info.dir/src/info.cpp.o
+[8/56] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[9/56] Linking CXX static library rpc/libos_rpc.a
+[10/56] Building CXX object CMakeFiles/common_test.dir/tests/common_test.cpp.o
+[11/56] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[12/56] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[13/56] Linking CXX static library sched/libos_sched.a
+[14/56] Building CXX object rpc/CMakeFiles/rpc_server.dir/server_main.cpp.o
+[15/56] Building CXX object rpc/CMakeFiles/rpc_bench.dir/bench_main.cpp.o
+[16/56] Linking CXX static library vm/libos_vm.a
+[17/56] Building CXX object sched/CMakeFiles/sched_bench.dir/main.cpp.o
+[18/56] Building CXX object vm/CMakeFiles/vm_trace_workload.dir/trace_workload.cpp.o
+[19/56] Building CXX object vm/CMakeFiles/swap_error.dir/__/tests/swap_error.cpp.o
+[20/56] Building CXX object vm/CMakeFiles/vm_bench.dir/main.cpp.o
+[21/56] Linking CXX static library fs/libos_fs.a
+[22/56] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+[23/56] Building CXX object sched/CMakeFiles/sched_test.dir/test.cpp.o
+[24/56] Building CXX object vm/CMakeFiles/vm_test.dir/test.cpp.o
+[25/56] Building CXX object fs/CMakeFiles/fs_mkfs.dir/mkfs_main.cpp.o
+[26/56] Building CXX object fs/CMakeFiles/fs_check.dir/check_main.cpp.o
+[27/56] Building CXX object fs/CMakeFiles/fs_cli.dir/cli_main.cpp.o
+[28/56] Linking CXX static library sync/libos_sync.a
+[29/56] Building CXX object fs/CMakeFiles/fs_mount.dir/fuse_main.cpp.o
+[30/56] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+[31/56] Building CXX object sync/CMakeFiles/sync_interleavings.dir/interleavings.cpp.o
+[32/56] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+[33/56] Linking CXX executable os_info
+[34/56] Linking CXX executable common_test
+[35/56] Building CXX object sync/CMakeFiles/sync_test.dir/test.cpp.o
+[36/56] Linking CXX executable rpc/rpc_server
+[37/56] Linking CXX executable rpc/rpc_bench
+[38/56] Linking CXX executable rpc/rpc_test
+[39/56] Linking CXX executable sched/sched_bench
+[40/56] Linking CXX executable sched/sched_test
+[41/56] Linking CXX executable vm/vm_bench
+[42/56] Linking CXX executable vm/vm_trace_workload
+[43/56] Linking CXX executable vm/swap_error
+[44/56] Linking CXX executable vm/vm_test
+[45/56] Linking CXX executable fs/fs_mkfs
+[46/56] Linking CXX executable fs/fs_check
+[47/56] Linking CXX executable fs/fs_cli
+[48/56] Linking CXX executable fs/fs_mount
+[49/56] Building CXX object fs/CMakeFiles/fs_test.dir/test.cpp.o
+[50/56] Linking CXX executable fs/directory_race
+[51/56] Linking CXX executable sync/sync_bench
+[52/56] Linking CXX executable fs/fs_test
+[53/56] Linking CXX executable sync/sync_test
+[54/56] Linking CXX executable sync/sync_interleavings
+[55/56] Building CXX object bench/CMakeFiles/hotspot_bench.dir/hotspots.cpp.o
+[56/56] Linking CXX executable bench/hotspot_bench
+Internal ctest changing into directory: /build/none
+Test project /build/none
+      Start  1: common
+ 1/15 Test  #1: common ...........................   Passed    0.00 sec
+      Start  2: rpc
+ 2/15 Test  #2: rpc ..............................   Passed    1.16 sec
+      Start  3: rpc_cli
+ 3/15 Test  #3: rpc_cli ..........................   Passed    0.04 sec
+      Start  4: scheduler
+ 4/15 Test  #4: scheduler ........................   Passed    0.05 sec
+      Start  5: swap_error
+ 5/15 Test  #5: swap_error .......................   Passed    0.00 sec
+      Start  6: vm
+ 6/15 Test  #6: vm ...............................   Passed    0.01 sec
+      Start  7: directory_snapshot
+ 7/15 Test  #7: directory_snapshot ...............   Passed    0.00 sec
+      Start  8: fs
+ 8/15 Test  #8: fs ...............................   Passed    0.55 sec
+      Start  9: fs_process
+ 9/15 Test  #9: fs_process .......................   Passed    0.18 sec
+      Start 10: fs_fuse
+10/15 Test #10: fs_fuse ..........................   Passed    0.15 sec
+      Start 11: fs_mount_overlap
+11/15 Test #11: fs_mount_overlap .................   Passed    0.75 sec
+      Start 12: synchronization
+12/15 Test #12: synchronization ..................   Passed    0.21 sec
+      Start 13: sync_interleavings
+13/15 Test #13: sync_interleavings ...............   Passed    0.34 sec
+      Start 14: hotspot_vm
+14/15 Test #14: hotspot_vm .......................   Passed    0.00 sec
+      Start 15: hotspot_fs
+15/15 Test #15: hotspot_fs .......................   Passed    0.05 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =   3.51 sec
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/address
+[1/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[2/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[3/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[4/56] Building CXX object sched/CMakeFiles/os_sched.dir/scheduler.cpp.o
+[5/56] Building CXX object vm/CMakeFiles/os_vm.dir/vm.cpp.o
+[6/56] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[7/56] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[8/56] Building CXX object CMakeFiles/os_info.dir/src/info.cpp.o
+[9/56] Linking CXX static library rpc/libos_rpc.a
+[10/56] Building CXX object CMakeFiles/common_test.dir/tests/common_test.cpp.o
+[11/56] Building CXX object rpc/CMakeFiles/rpc_server.dir/server_main.cpp.o
+[12/56] Building CXX object rpc/CMakeFiles/rpc_bench.dir/bench_main.cpp.o
+[13/56] Linking CXX static library sched/libos_sched.a
+[14/56] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[15/56] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[16/56] Linking CXX static library vm/libos_vm.a
+[17/56] Building CXX object sched/CMakeFiles/sched_bench.dir/main.cpp.o
+[18/56] Building CXX object vm/CMakeFiles/vm_trace_workload.dir/trace_workload.cpp.o
+[19/56] Building CXX object vm/CMakeFiles/swap_error.dir/__/tests/swap_error.cpp.o
+[20/56] Building CXX object vm/CMakeFiles/vm_bench.dir/main.cpp.o
+[21/56] Linking CXX static library fs/libos_fs.a
+[22/56] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+[23/56] Building CXX object sched/CMakeFiles/sched_test.dir/test.cpp.o
+[24/56] Building CXX object vm/CMakeFiles/vm_test.dir/test.cpp.o
+[25/56] Building CXX object fs/CMakeFiles/fs_mkfs.dir/mkfs_main.cpp.o
+[26/56] Building CXX object fs/CMakeFiles/fs_check.dir/check_main.cpp.o
+[27/56] Building CXX object fs/CMakeFiles/fs_cli.dir/cli_main.cpp.o
+[28/56] Linking CXX static library sync/libos_sync.a
+[29/56] Building CXX object fs/CMakeFiles/fs_mount.dir/fuse_main.cpp.o
+[30/56] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+[31/56] Building CXX object sync/CMakeFiles/sync_interleavings.dir/interleavings.cpp.o
+[32/56] Building CXX object sync/CMakeFiles/sync_test.dir/test.cpp.o
+[33/56] Linking CXX executable os_info
+[34/56] Linking CXX executable common_test
+[35/56] Linking CXX executable rpc/rpc_server
+[36/56] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+[37/56] Building CXX object bench/CMakeFiles/hotspot_bench.dir/hotspots.cpp.o
+[38/56] Linking CXX executable rpc/rpc_bench
+[39/56] Linking CXX executable rpc/rpc_test
+[40/56] Linking CXX executable sched/sched_bench
+[41/56] Building CXX object fs/CMakeFiles/fs_test.dir/test.cpp.o
+[42/56] Linking CXX executable sched/sched_test
+[43/56] Linking CXX executable vm/vm_bench
+[44/56] Linking CXX executable vm/vm_trace_workload
+[45/56] Linking CXX executable vm/vm_test
+[46/56] Linking CXX executable vm/swap_error
+[47/56] Linking CXX executable fs/fs_mkfs
+[48/56] Linking CXX executable fs/fs_check
+[49/56] Linking CXX executable fs/fs_cli
+[50/56] Linking CXX executable fs/fs_mount
+[51/56] Linking CXX executable fs/directory_race
+[52/56] Linking CXX executable fs/fs_test
+[53/56] Linking CXX executable sync/sync_test
+[54/56] Linking CXX executable sync/sync_bench
+[55/56] Linking CXX executable sync/sync_interleavings
+[56/56] Linking CXX executable bench/hotspot_bench
+Internal ctest changing into directory: /build/address
+Test project /build/address
+      Start  1: common
+ 1/15 Test  #1: common ...........................   Passed    0.01 sec
+      Start  2: rpc
+ 2/15 Test  #2: rpc ..............................   Passed    1.42 sec
+      Start  3: rpc_cli
+ 3/15 Test  #3: rpc_cli ..........................   Passed    0.06 sec
+      Start  4: scheduler
+ 4/15 Test  #4: scheduler ........................   Passed    0.13 sec
+      Start  5: swap_error
+ 5/15 Test  #5: swap_error .......................   Passed    0.02 sec
+      Start  6: vm
+ 6/15 Test  #6: vm ...............................   Passed    0.03 sec
+      Start  7: directory_snapshot
+ 7/15 Test  #7: directory_snapshot ...............   Passed    0.02 sec
+      Start  8: fs
+ 8/15 Test  #8: fs ...............................   Passed    1.33 sec
+      Start  9: fs_process
+ 9/15 Test  #9: fs_process .......................   Passed    0.27 sec
+      Start 10: fs_fuse
+10/15 Test #10: fs_fuse ..........................   Passed    0.18 sec
+      Start 11: fs_mount_overlap
+11/15 Test #11: fs_mount_overlap .................   Passed    0.84 sec
+      Start 12: synchronization
+12/15 Test #12: synchronization ..................   Passed    0.36 sec
+      Start 13: sync_interleavings
+13/15 Test #13: sync_interleavings ...............   Passed    0.41 sec
+      Start 14: hotspot_vm
+14/15 Test #14: hotspot_vm .......................   Passed    0.01 sec
+      Start 15: hotspot_fs
+15/15 Test #15: hotspot_fs .......................   Passed    0.08 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =   5.18 sec
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/undefined
+[1/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[2/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[3/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[4/56] Building CXX object sched/CMakeFiles/os_sched.dir/scheduler.cpp.o
+[5/56] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[6/56] Building CXX object vm/CMakeFiles/os_vm.dir/vm.cpp.o
+[7/56] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[8/56] Building CXX object CMakeFiles/os_info.dir/src/info.cpp.o
+[9/56] Linking CXX static library rpc/libos_rpc.a
+[10/56] Building CXX object CMakeFiles/common_test.dir/tests/common_test.cpp.o
+[11/56] Building CXX object rpc/CMakeFiles/rpc_server.dir/server_main.cpp.o
+[12/56] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[13/56] Linking CXX static library sched/libos_sched.a
+[14/56] Building CXX object rpc/CMakeFiles/rpc_bench.dir/bench_main.cpp.o
+[15/56] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[16/56] Linking CXX static library vm/libos_vm.a
+[17/56] Building CXX object sched/CMakeFiles/sched_bench.dir/main.cpp.o
+[18/56] Building CXX object vm/CMakeFiles/vm_trace_workload.dir/trace_workload.cpp.o
+[19/56] Building CXX object vm/CMakeFiles/swap_error.dir/__/tests/swap_error.cpp.o
+[20/56] Building CXX object vm/CMakeFiles/vm_bench.dir/main.cpp.o
+[21/56] Linking CXX static library fs/libos_fs.a
+[22/56] Building CXX object sched/CMakeFiles/sched_test.dir/test.cpp.o
+[23/56] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+[24/56] Building CXX object vm/CMakeFiles/vm_test.dir/test.cpp.o
+[25/56] Building CXX object fs/CMakeFiles/fs_mkfs.dir/mkfs_main.cpp.o
+[26/56] Building CXX object fs/CMakeFiles/fs_check.dir/check_main.cpp.o
+[27/56] Building CXX object fs/CMakeFiles/fs_cli.dir/cli_main.cpp.o
+[28/56] Linking CXX static library sync/libos_sync.a
+[29/56] Building CXX object fs/CMakeFiles/fs_mount.dir/fuse_main.cpp.o
+[30/56] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+[31/56] Building CXX object sync/CMakeFiles/sync_interleavings.dir/interleavings.cpp.o
+[32/56] Building CXX object fs/CMakeFiles/fs_test.dir/test.cpp.o
+[33/56] Linking CXX executable os_info
+[34/56] Linking CXX executable common_test
+[35/56] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+[36/56] Linking CXX executable rpc/rpc_server
+[37/56] Linking CXX executable rpc/rpc_bench
+[38/56] Building CXX object sync/CMakeFiles/sync_test.dir/test.cpp.o
+[39/56] Linking CXX executable rpc/rpc_test
+[40/56] Linking CXX executable sched/sched_bench
+[41/56] Linking CXX executable sched/sched_test
+[42/56] Linking CXX executable vm/vm_bench
+[43/56] Linking CXX executable vm/vm_trace_workload
+[44/56] Linking CXX executable vm/swap_error
+[45/56] Linking CXX executable vm/vm_test
+[46/56] Linking CXX executable fs/fs_mkfs
+[47/56] Linking CXX executable fs/fs_check
+[48/56] Linking CXX executable fs/fs_cli
+[49/56] Linking CXX executable fs/fs_mount
+[50/56] Linking CXX executable fs/directory_race
+[51/56] Linking CXX executable fs/fs_test
+[52/56] Linking CXX executable sync/sync_bench
+[53/56] Linking CXX executable sync/sync_test
+[54/56] Linking CXX executable sync/sync_interleavings
+[55/56] Building CXX object bench/CMakeFiles/hotspot_bench.dir/hotspots.cpp.o
+[56/56] Linking CXX executable bench/hotspot_bench
+Internal ctest changing into directory: /build/undefined
+Test project /build/undefined
+      Start  1: common
+ 1/15 Test  #1: common ...........................   Passed    0.00 sec
+      Start  2: rpc
+ 2/15 Test  #2: rpc ..............................   Passed    1.17 sec
+      Start  3: rpc_cli
+ 3/15 Test  #3: rpc_cli ..........................   Passed    0.04 sec
+      Start  4: scheduler
+ 4/15 Test  #4: scheduler ........................   Passed    0.10 sec
+      Start  5: swap_error
+ 5/15 Test  #5: swap_error .......................   Passed    0.00 sec
+      Start  6: vm
+ 6/15 Test  #6: vm ...............................   Passed    0.01 sec
+      Start  7: directory_snapshot
+ 7/15 Test  #7: directory_snapshot ...............   Passed    0.00 sec
+      Start  8: fs
+ 8/15 Test  #8: fs ...............................   Passed    0.71 sec
+      Start  9: fs_process
+ 9/15 Test  #9: fs_process .......................   Passed    0.15 sec
+      Start 10: fs_fuse
+10/15 Test #10: fs_fuse ..........................   Passed    0.13 sec
+      Start 11: fs_mount_overlap
+11/15 Test #11: fs_mount_overlap .................   Passed    0.52 sec
+      Start 12: synchronization
+12/15 Test #12: synchronization ..................   Passed    0.44 sec
+      Start 13: sync_interleavings
+13/15 Test #13: sync_interleavings ...............   Passed    0.29 sec
+      Start 14: hotspot_vm
+14/15 Test #14: hotspot_vm .......................   Passed    0.00 sec
+      Start 15: hotspot_fs
+15/15 Test #15: hotspot_fs .......................   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =   3.63 sec
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/thread
+[1/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[2/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[3/56] Building CXX object sched/CMakeFiles/os_sched.dir/scheduler.cpp.o
+[4/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[5/56] Building CXX object vm/CMakeFiles/os_vm.dir/vm.cpp.o
+[6/56] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[7/56] Building CXX object CMakeFiles/os_info.dir/src/info.cpp.o
+[8/56] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[9/56] Linking CXX static library rpc/libos_rpc.a
+[10/56] Building CXX object CMakeFiles/common_test.dir/tests/common_test.cpp.o
+[11/56] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[12/56] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[13/56] Linking CXX static library sched/libos_sched.a
+[14/56] Building CXX object rpc/CMakeFiles/rpc_server.dir/server_main.cpp.o
+[15/56] Building CXX object rpc/CMakeFiles/rpc_bench.dir/bench_main.cpp.o
+[16/56] Linking CXX static library vm/libos_vm.a
+[17/56] Building CXX object sched/CMakeFiles/sched_bench.dir/main.cpp.o
+[18/56] Building CXX object vm/CMakeFiles/vm_trace_workload.dir/trace_workload.cpp.o
+[19/56] Building CXX object vm/CMakeFiles/swap_error.dir/__/tests/swap_error.cpp.o
+[20/56] Building CXX object vm/CMakeFiles/vm_bench.dir/main.cpp.o
+[21/56] Linking CXX static library fs/libos_fs.a
+[22/56] Building CXX object sched/CMakeFiles/sched_test.dir/test.cpp.o
+[23/56] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+[24/56] Building CXX object vm/CMakeFiles/vm_test.dir/test.cpp.o
+[25/56] Building CXX object fs/CMakeFiles/fs_mkfs.dir/mkfs_main.cpp.o
+[26/56] Building CXX object fs/CMakeFiles/fs_check.dir/check_main.cpp.o
+[27/56] Building CXX object fs/CMakeFiles/fs_cli.dir/cli_main.cpp.o
+[28/56] Linking CXX static library sync/libos_sync.a
+[29/56] Building CXX object fs/CMakeFiles/fs_mount.dir/fuse_main.cpp.o
+[30/56] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+[31/56] Building CXX object sync/CMakeFiles/sync_interleavings.dir/interleavings.cpp.o
+[32/56] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+[33/56] Building CXX object sync/CMakeFiles/sync_test.dir/test.cpp.o
+[34/56] Linking CXX executable os_info
+[35/56] Linking CXX executable common_test
+[36/56] Linking CXX executable rpc/rpc_server
+[37/56] Linking CXX executable rpc/rpc_bench
+[38/56] Building CXX object fs/CMakeFiles/fs_test.dir/test.cpp.o
+[39/56] Linking CXX executable rpc/rpc_test
+[40/56] Linking CXX executable sched/sched_bench
+[41/56] Linking CXX executable vm/vm_bench
+[42/56] Linking CXX executable sched/sched_test
+[43/56] Linking CXX executable vm/vm_trace_workload
+[44/56] Linking CXX executable vm/swap_error
+[45/56] Linking CXX executable vm/vm_test
+[46/56] Linking CXX executable fs/fs_mkfs
+[47/56] Linking CXX executable fs/fs_cli
+[48/56] Linking CXX executable fs/fs_check
+[49/56] Linking CXX executable fs/fs_mount
+[50/56] Building CXX object bench/CMakeFiles/hotspot_bench.dir/hotspots.cpp.o
+[51/56] Linking CXX executable fs/directory_race
+[52/56] Linking CXX executable fs/fs_test
+[53/56] Linking CXX executable sync/sync_bench
+[54/56] Linking CXX executable sync/sync_test
+[55/56] Linking CXX executable sync/sync_interleavings
+[56/56] Linking CXX executable bench/hotspot_bench
+Internal ctest changing into directory: /build/thread
+Test project /build/thread
+      Start  1: common
+ 1/15 Test  #1: common ...........................   Passed    0.01 sec
+      Start  2: rpc
+ 2/15 Test  #2: rpc ..............................   Passed    1.07 sec
+      Start  3: rpc_cli
+ 3/15 Test  #3: rpc_cli ..........................   Passed    0.06 sec
+      Start  4: scheduler
+ 4/15 Test  #4: scheduler ........................   Passed    0.18 sec
+      Start  5: swap_error
+ 5/15 Test  #5: swap_error .......................   Passed    0.01 sec
+      Start  6: vm
+ 6/15 Test  #6: vm ...............................   Passed    0.04 sec
+      Start  7: directory_snapshot
+ 7/15 Test  #7: directory_snapshot ...............   Passed    0.01 sec
+      Start  8: fs
+ 8/15 Test  #8: fs ...............................   Passed    2.76 sec
+      Start  9: fs_process
+ 9/15 Test  #9: fs_process .......................   Passed    0.31 sec
+      Start 10: fs_fuse
+10/15 Test #10: fs_fuse ..........................   Passed    0.17 sec
+      Start 11: fs_mount_overlap
+11/15 Test #11: fs_mount_overlap .................   Passed    0.48 sec
+      Start 12: synchronization
+12/15 Test #12: synchronization ..................   Passed    2.38 sec
+      Start 13: sync_interleavings
+13/15 Test #13: sync_interleavings ...............   Passed   32.07 sec
+      Start 14: hotspot_vm
+14/15 Test #14: hotspot_vm .......................   Passed    0.02 sec
+      Start 15: hotspot_fs
+15/15 Test #15: hotspot_fs .......................   Passed    0.08 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =  39.64 sec

@@ -91,6 +91,17 @@ The builds used the same source files as the [runtime image](results/20270101T04
 The [11 installed programs](results/20270101T045539Z-image/runtime-binaries.sha256) had the same hashes as
 [build A](results/20270101T045539Z-image/clean/binaries-a.sha256) and [build B](results/20270101T045539Z-image/clean/binaries-b.sha256).
 
+### Mounted file replacement and RPC stability
+
+The [mounted test](docs/debugging/mounted-replace.md) found a missing file during concurrent replacement.
+The mount now keeps an inode reference for each kernel lookup until the kernel releases it.
+All 12 validation runs passed. The tests did not show a C++ data race or a deadlock.
+
+The [RPC stability study](docs/rpc-stability.md) compared three more designs.
+Each design used fewer memory allocations.
+None reduced the variation in 99th percentile latency in both trials at 256 connections and depth 1.
+The RPC service and client keep the code from `afe0f9c`.
+
 ## Historical results from October 2026
 
 Measurements were made on 2026-10-13. The host was an Apple M4 with 16 GiB RAM.

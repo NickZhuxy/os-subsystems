@@ -1,0 +1,147 @@
+docker build --target dev -f docker/Dockerfile -t os-subsystems-dev:local .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.55kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.6s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+#4 DONE 1.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 289B done
+#5 DONE 0.0s
+
+#6 [base 1/2] FROM docker.io/library/debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+#6 resolve docker.io/library/debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f 0.0s done
+#6 DONE 0.0s
+
+#7 [base 2/2] RUN rm -f /etc/apt/sources.list.d/debian.sources &&     printf 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/%s/ trixie main\ndeb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/%s/ trixie-security main\n' "20261013T000000Z" "20261013T000000Z" > /etc/apt/sources.list
+#7 DONE 0.1s
+
+#8 [dev 1/3] RUN apt-get update && apt-get install -y --no-install-recommends     clang cmake ninja-build make python3 gdb valgrind linux-perf     libfuse3-dev fuse3 pkg-config ca-certificates &&     dpkg-query -W > /toolchain-packages.txt && rm -rf /var/lib/apt/lists/*
+#8 0.354 Get:1 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie InRelease [140 kB]
+#8 0.563 Get:2 http://snapshot.debian.org/archive/debian-security/20261013T000000Z trixie-security InRelease [43.4 kB]
+#8 0.683 Get:3 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 Packages [9614 kB]
+#8 2.354 Get:4 http://snapshot.debian.org/archive/debian-security/20261013T000000Z trixie-security/main arm64 Packages [267 kB]
+#8 2.998 Fetched 10.1 MB in 3s (3516 kB/s)
+#8 2.998 Reading package lists...
+#8 3.437 Reading package lists...
+#8 3.865 Building dependency tree...
+#8 3.980 Reading state information...
+#8 4.199 The following additional packages will be installed:
+#8 4.199   adduser binutils binutils-aarch64-linux-gnu binutils-common clang-19
+#8 4.199   cmake-data libarchive13t64 libasan8 libatomic1 libbabeltrace1 libbinutils
+#8 4.199   libbrotli1 libc-dev-bin libc6-dbg libc6-dev libclang-common-19-dev
+#8 4.199   libclang-cpp19 libclang1-19 libcom-err2 libcrypt-dev libctf-nobfd0 libctf0
+#8 4.199   libcurl3t64-gnutls libcurl4t64 libdebuginfod-common libdebuginfod1t64
+#8 4.199   libdw1t64 libedit2 libelf1t64 libexpat1 libffi8 libfuse3-4 libgc1
+#8 4.199   libgcc-14-dev libgdbm-compat4t64 libgdbm6t64 libglib2.0-0t64 libgnutls30t64
+#8 4.199   libgomp1 libgprofng0 libgssapi-krb5-2 libhwasan0 libidn2-0 libitm1
+#8 4.199   libjansson4 libjson-c5 libjsoncpp26 libk5crypto3 libkeyutils1 libkrb5-3
+#8 4.199   libkrb5support0 libldap2 libllvm19 liblsan0 libmpfr6 libncursesw6
+#8 4.199   libnghttp2-14 libnghttp3-9 libngtcp2-16 libngtcp2-crypto-gnutls8 libnuma1
+#8 4.199   libobjc-14-dev libobjc4 libopencsd1 libp11-kit0 libpcre2-16-0 libpcre2-32-0
+#8 4.199   libpcre2-dev libpcre2-posix3 libperl5.40 libpkgconf3 libproc2-0 libpsl5t64
+#8 4.199   libpython3-stdlib libpython3.13 libpython3.13-minimal libpython3.13-stdlib
+#8 4.199   libreadline8t64 librhash1 librtmp1 libsasl2-2 libsasl2-modules-db
+#8 4.199   libselinux1-dev libsepol-dev libsframe1 libslang2 libsource-highlight-common
+#8 4.199   libsource-highlight4t64 libssh2-1t64 libstdc++-14-dev libtasn1-6
+#8 4.199   libtext-charwidth-perl libtext-wrapi18n-perl libtraceevent1 libtsan2
+#8 4.199   libubsan1 libunistring5 libunwind8 libuv1t64 libxml2 libz3-4 linux-libc-dev
+#8 4.199   llvm-19-linker-tools media-types netbase openssl perl perl-modules-5.40
+#8 4.199   pkgconf pkgconf-bin procps python3-minimal python3.13 python3.13-minimal
+#8 4.199   readline-common rpcsvc-proto sensible-utils ucf
+#8 4.200 Suggested packages:
+#8 4.200   liblocale-gettext-perl cron quota binutils-doc gprofng-gui binutils-gold
+#8 4.200   clang-19-doc wasi-libc cmake-doc cmake-format elpa-cmake-mode gdb-doc
+#8 4.200   gdbserver lrzip libc-devtools glibc-doc manpages-dev gdbm-l10n
+#8 4.200   low-memory-monitor gnutls-bin krb5-doc krb5-user libstdc++-14-doc
+#8 4.200   linux-doc-6.12 make-doc perl-doc libterm-readline-gnu-perl
+#8 4.200   | libterm-readline-perl-perl libtap-harness-archive-perl python3-doc
+#8 4.200   python3-tk python3-venv python3.13-venv python3.13-doc binfmt-support
+#8 4.200   readline-doc valgrind-mpi kcachegrind
+#8 4.200 Recommended packages:
+#8 4.200   llvm-19-dev clang-tools-19 gcc manpages manpages-dev libclang-rt-19-dev
+#8 4.200   libglib2.0-data shared-mime-info xdg-user-dirs krb5-locales libldap-common
+#8 4.200   libgpm2 publicsuffix libsasl2-modules psmisc linux-sysctl-defaults
+#8 4.665 The following NEW packages will be installed:
+#8 4.665   adduser binutils binutils-aarch64-linux-gnu binutils-common ca-certificates
+#8 4.665   clang clang-19 cmake cmake-data fuse3 gdb libarchive13t64 libasan8
+#8 4.665   libatomic1 libbabeltrace1 libbinutils libbrotli1 libc-dev-bin libc6-dbg
+#8 4.666   libc6-dev libclang-common-19-dev libclang-cpp19 libclang1-19 libcom-err2
+#8 4.666   libcrypt-dev libctf-nobfd0 libctf0 libcurl3t64-gnutls libcurl4t64
+#8 4.666   libdebuginfod-common libdebuginfod1t64 libdw1t64 libedit2 libelf1t64
+#8 4.666   libexpat1 libffi8 libfuse3-4 libfuse3-dev libgc1 libgcc-14-dev
+#8 4.666   libgdbm-compat4t64 libgdbm6t64 libglib2.0-0t64 libgnutls30t64 libgomp1
+#8 4.666   libgprofng0 libgssapi-krb5-2 libhwasan0 libidn2-0 libitm1 libjansson4
+#8 4.666   libjson-c5 libjsoncpp26 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+#8 4.666   libldap2 libllvm19 liblsan0 libmpfr6 libncursesw6 libnghttp2-14 libnghttp3-9
+#8 4.666   libngtcp2-16 libngtcp2-crypto-gnutls8 libnuma1 libobjc-14-dev libobjc4
+#8 4.666   libopencsd1 libp11-kit0 libpcre2-16-0 libpcre2-32-0 libpcre2-dev
+#8 4.666   libpcre2-posix3 libperl5.40 libpkgconf3 libproc2-0 libpsl5t64
+#8 4.666   libpython3-stdlib libpython3.13 libpython3.13-minimal libpython3.13-stdlib
+#8 4.666   libreadline8t64 librhash1 librtmp1 libsasl2-2 libsasl2-modules-db
+#8 4.666   libselinux1-dev libsepol-dev libsframe1 libslang2 libsource-highlight-common
+#8 4.666   libsource-highlight4t64 libssh2-1t64 libstdc++-14-dev libtasn1-6
+#8 4.666   libtext-charwidth-perl libtext-wrapi18n-perl libtraceevent1 libtsan2
+#8 4.666   libubsan1 libunistring5 libunwind8 libuv1t64 libxml2 libz3-4 linux-libc-dev
+#8 4.666   linux-perf llvm-19-linker-tools make media-types netbase ninja-build openssl
+#8 4.666   perl perl-modules-5.40 pkg-config pkgconf pkgconf-bin procps python3
+#8 4.666   python3-minimal python3.13 python3.13-minimal readline-common rpcsvc-proto
+#8 4.666   sensible-utils ucf valgrind
+#8 5.470 0 upgraded, 130 newly installed, 0 to remove and 1 not upgraded.
+#8 5.470 Need to get 143 MB of archives.
+#8 5.470 After this operation, 688 MB of additional disk space will be used.
+#8 5.470 Get:1 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libtext-charwidth-perl arm64 0.04-11+b4 [9652 B]
+#8 5.474 Get:2 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libtext-wrapi18n-perl all 0.06-10 [8808 B]
+#8 5.474 Get:3 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libncursesw6 arm64 6.5+20250216-2 [124 kB]
+#8 5.520 Get:4 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libproc2-0 arm64 2:4.0.4-9 [62.8 kB]
+#8 5.534 Get:5 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 procps arm64 2:4.0.4-9 [871 kB]
+#8 5.617 Get:6 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 sensible-utils all 0.0.25 [25.0 kB]
+#8 5.617 Get:7 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 ucf all 3.0052 [43.3 kB]
+#8 5.620 Get:8 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libdebuginfod-common all 0.192-4 [23.7 kB]
+#8 5.629 Get:9 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libexpat1 arm64 2.8.3-1~deb13u1 [109 kB]
+#8 5.636 Get:10 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libpython3.13-minimal arm64 3.13.5-2+deb13u5 [856 kB]
+#8 5.804 Get:11 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 python3.13-minimal arm64 3.13.5-2+deb13u5 [2008 kB]
+#8 5.867 Get:12 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 python3-minimal arm64 3.13.5-1 [27.2 kB]
+#8 5.869 Get:13 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 media-types all 13.0.0 [29.3 kB]
+#8 5.869 Get:14 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 netbase all 6.5 [12.4 kB]
+#8 5.874 Get:15 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libffi8 arm64 3.4.8-2 [21.3 kB]
+#8 5.875 Get:16 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 readline-common all 8.2-6 [69.4 kB]
+#8 5.880 Get:17 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libreadline8t64 arm64 8.2-6 [159 kB]
+#8 5.885 Get:18 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libpython3.13-stdlib arm64 3.13.5-2+deb13u5 [1895 kB]
+#8 6.057 Get:19 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 python3.13 arm64 3.13.5-2+deb13u5 [757 kB]
+#8 6.077 Get:20 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libpython3-stdlib arm64 3.13.5-1 [10.2 kB]
+#8 6.077 Get:21 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 python3 arm64 3.13.5-1 [28.2 kB]
+#8 6.077 Get:22 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 adduser all 3.152 [191 kB]
+#8 6.099 Get:23 http://snapshot.debian.org/archive/debian-security/20261013T000000Z trixie-security/main arm64 openssl arm64 3.5.7-1~deb13u3 [1473 kB]
+#8 6.362 Get:24 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 ca-certificates all 20250419 [162 kB]
+#8 6.379 Get:25 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 perl-modules-5.40 all 5.40.1-6+deb13u1 [3014 kB]
+#8 6.955 Get:26 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libgdbm6t64 arm64 1.24-2 [74.0 kB]
+#8 6.964 Get:27 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libgdbm-compat4t64 arm64 1.24-2 [50.3 kB]
+#8 6.974 Get:28 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libperl5.40 arm64 5.40.1-6+deb13u1 [4138 kB]
+#8 8.570 Get:29 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 perl arm64 5.40.1-6+deb13u1 [268 kB]
+#8 9.075 Get:30 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libsframe1 arm64 2.44-3 [77.8 kB]
+#8 9.238 Get:31 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 binutils-common arm64 2.44-3 [2509 kB]
+#8 15.29 Get:32 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libbinutils arm64 2.44-3 [660 kB]
+#8 16.66 Get:33 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libgprofng0 arm64 2.44-3 [668 kB]
+#8 17.55 Get:34 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libctf-nobfd0 arm64 2.44-3 [152 kB]
+#8 17.70 Get:35 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libctf0 arm64 2.44-3 [84.2 kB]
+#8 17.81 Get:36 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libjansson4 arm64 2.14-2+b3 [39.2 kB]
+#8 17.87 Get:37 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 binutils-aarch64-linux-gnu arm64 2.44-3 [820 kB]
+#8 18.73 Get:38 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 binutils arm64 2.44-3 [262 kB]
+#8 19.97 Get:39 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libedit2 arm64 3.1-20250104-1 [89.3 kB]
+#8 21.04 Get:40 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libxml2 arm64 2.12.7+dfsg+really2.9.14-2.1+deb13u3 [631 kB]
+#8 24.47 Get:41 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libz3-4 arm64 4.13.3-1 [7507 kB]
+#8 37.26 Get:42 http://snapshot.debian.org/archive/debian/20261013T000000Z trixie/main arm64 libllvm19 arm64 1:19.1.7-3+b1 [23.3 MB]
+#8 CANCELED
+ERROR: failed to build: failed to solve: Canceled: context canceled
+make: *** [dev] Error 130

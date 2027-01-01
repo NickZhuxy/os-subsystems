@@ -67,3 +67,13 @@ mounts, 1,536 replacements, 3,072 handle checks and 1,536 directory scans.
 Every offline check was clean. The historic high-level callback fixture
 remains under tests for the original directory snapshot and cost probes.
 The current mount runs in fs_fuse and fs_mount_overlap.
+
+## Integrated validation
+
+The [final ARM64 test log](../../results/20270101T060446Z-tail-validation/test.log)
+records 15 passes in each of four builds including both real mount tests.
+The [development image ID](../../results/20270101T060446Z-tail-validation/dev.txt)
+matches the benchmark runs. An [earlier image rebuild](../../results/20270101T060024Z-tail-validation/test.log)
+was cancelled during the dependency download before tests started. The final
+run used `make -o dev test` with the installed image. The [focused TSan run](../../results/20270101T060101Z-focused/test.log)
+tested an intermediate RPC revision with explicit deadlock detection.

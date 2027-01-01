@@ -10,7 +10,7 @@ jobs:
         sanitizer: [none, address, undefined, thread]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build the development image
         run: make dev
       - name: Build and test
@@ -22,7 +22,7 @@ jobs:
   runtime:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: make image
       - run: docker run --rm -v "$PWD/scripts/runtime-smoke.sh:/smoke.sh:ro" os-subsystems:local sh /smoke.sh
       - name: Compare installed executables with two clean builds

@@ -124,7 +124,8 @@ struct Server::Impl {
         }
     }
     bool read(Connection& connection) {
-        std::array<std::uint8_t, 16384> buffer{};
+        // Only the positive byte count returned by recv is copied.
+        std::array<std::uint8_t, 16384> buffer;
         std::size_t budget = io_budget;
         while (budget > 0 && !connection.eof) {
             auto count = recv(connection.fd.get(), buffer.data(), std::min(budget, buffer.size()), 0);
@@ -154,6 +155,10 @@ struct Server::Impl {
                     std::optional<Clock::time_point>(connection.progress);
             }
             if (connection.input.size() > max_payload + header_size) return false;
+            // LT epoll will report further data or EOF. Flush complete replies
+            // before probing the socket again after a short read.
+            if (size < buffer.size() && connection.input.empty() && !connection.output.empty())
+                break;
         }
         return true;
     }

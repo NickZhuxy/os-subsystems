@@ -18,10 +18,6 @@ constexpr std::size_t max_payload = 65536;
 enum class Type : std::uint16_t { request = 1, response = 2, error = 3 };
 struct Frame { Type type; std::uint64_t id; Bytes body; };
 struct Decoded { Frame frame; std::size_t consumed; };
-// Views borrow the input only until the receive buffer changes.
-struct FrameView { Type type; std::uint64_t id; std::span<const std::uint8_t> body; };
-struct DecodedView { FrameView frame; std::size_t consumed; };
-std::optional<DecodedView> decode_view(std::span<const std::uint8_t> input);
 Bytes encode(const Frame& frame);
 std::optional<Decoded> decode(std::span<const std::uint8_t> input);
 void put_u64(Bytes& bytes, std::uint64_t value);

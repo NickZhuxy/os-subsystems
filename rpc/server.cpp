@@ -24,29 +24,12 @@ Frame error_frame(std::uint64_t id, const std::string& message) {
 struct Server::Impl {
     struct Outgoing { Bytes bytes; std::size_t offset = 0; std::uint64_t id; };
     struct Pending { Bytes bytes; std::uint64_t id; Clock::time_point due, deadline; };
-    // Keep the first outstanding ID inline. The set handles arbitrary
-    // multiplexing without a linear scan or a per-connection capacity array.
-    struct Inflight {
-        std::uint64_t first = 0; // The decoder rejects ID zero.
-        std::unordered_set<std::uint64_t> rest;
-        std::size_t size() const { return (first != 0) + rest.size(); }
-        bool empty() const { return !first && rest.empty(); }
-        bool insert(std::uint64_t id) {
-            if (id == first) return false;
-            if (!first && rest.empty()) { first = id; return true; }
-            return rest.insert(id).second;
-        }
-        void erase(std::uint64_t id) {
-            if (id == first) first = 0;
-            else rest.erase(id);
-        }
-    };
     struct Connection {
         Fd fd;
         Bytes input;
         std::deque<Outgoing> output;
         std::vector<Pending> pending;
-        Inflight inflight;
+        std::unordered_set<std::uint64_t> inflight;
         std::size_t buffered = 0;
         Clock::time_point progress = Clock::now();
         std::optional<Clock::time_point> partial_since;
@@ -122,9 +105,9 @@ struct Server::Impl {
         connection.output.push_back({std::move(bytes), 0, id});
         return true;
     }
-    bool dispatch(Connection& connection, FrameView frame) {
+    bool dispatch(Connection& connection, Frame frame) {
         if (frame.type != Type::request || connection.inflight.size() >= options.max_inflight ||
-            !connection.inflight.insert(frame.id)) return false;
+            !connection.inflight.insert(frame.id).second) return false;
         try {
             auto reply = handler(frame.body);
             if (reply.delay.count() < 0) throw std::invalid_argument("negative delay");
@@ -161,9 +144,9 @@ struct Server::Impl {
             connection.input.insert(connection.input.end(), buffer.begin(), buffer.begin() + size);
             std::size_t consumed = 0;
             try {
-                while (auto parsed = decode_view(std::span(connection.input).subspan(consumed))) {
+                while (auto parsed = decode(std::span(connection.input).subspan(consumed))) {
                     consumed += parsed->consumed;
-                    if (!dispatch(connection, parsed->frame)) return false;
+                    if (!dispatch(connection, std::move(parsed->frame))) return false;
                 }
             } catch (const std::invalid_argument&) { return false; }
             if (consumed) {

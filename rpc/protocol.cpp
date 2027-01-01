@@ -32,7 +32,7 @@ Bytes encode(const Frame& frame) {
     out.insert(out.end(), frame.body.begin(), frame.body.end());
     return out;
 }
-std::optional<DecodedView> decode_view(std::span<const std::uint8_t> input) {
+std::optional<Decoded> decode(std::span<const std::uint8_t> input) {
     if (input.size() < header_size) return std::nullopt;
     if (get(input.first(4)) != magic || get(input.subspan(4, 2)) != 1)
         throw std::invalid_argument("invalid magic or version");
@@ -43,13 +43,8 @@ std::optional<DecodedView> decode_view(std::span<const std::uint8_t> input) {
         throw std::invalid_argument("invalid type, ID, or length");
     auto total = header_size + static_cast<std::size_t>(length);
     if (input.size() < total) return std::nullopt;
-    return DecodedView{{static_cast<Type>(type),id,input.subspan(header_size,length)},total};
-}
-std::optional<Decoded> decode(std::span<const std::uint8_t> input) {
-    auto view = decode_view(input);
-    if (!view) return std::nullopt;
-    auto& f = view->frame;
-    return Decoded{{f.type,f.id,Bytes(f.body.begin(),f.body.end())},view->consumed};
+    return Decoded{Frame{static_cast<Type>(type), id,
+        Bytes(input.begin() + header_size, input.begin() + total)}, total};
 }
 Bytes echo_request(std::span<const std::uint8_t> body) {
     Bytes request{1};

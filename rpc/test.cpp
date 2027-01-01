@@ -76,10 +76,6 @@ void protocol() {
     auto bytes = encode({Type::request, 0x0102030405060708ULL, Bytes{0, 1, 255}});
     CHECK(bytes == (Bytes{0x4f,0x53,0x52,0x50,0,1,0,1,1,2,3,4,5,6,7,8,0,0,0,3,0,1,255}));
     for (std::size_t i = 0; i < bytes.size(); ++i) CHECK(!decode(std::span(bytes).first(i)));
-    auto view = decode_view(bytes);
-    CHECK(view && view->consumed == bytes.size());
-    CHECK(view->frame.body.data() == bytes.data()+header_size);
-    CHECK(view->frame.body.size() == 3 && view->frame.body.back() == 255);
     auto parsed = decode(bytes);
     CHECK(parsed && parsed->consumed == bytes.size());
     CHECK(parsed->frame.id == 0x0102030405060708ULL);

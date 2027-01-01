@@ -58,19 +58,19 @@ void sequential_and_aba() {
     for (int i = 0; i < 100; ++i) { CHECK(one.enqueue(single,i)); CHECK(!one.enqueue(single,i)); CHECK(one.dequeue(single) == static_cast<unsigned>(i)); }
     check_throws<std::invalid_argument>([&] { one.dequeue(token); });
 }
-template<class Push, class Pop> void stress(Push push, Pop pop) {
-    constexpr int producers = 4, per_producer = 10000, total = producers * per_producer;
+template<class Push, class Pop> void stress(Push push, Pop pop, int producers=4, int consumers=4, int per_producer=10000) {
+    const int total = producers * per_producer;
     auto seen = std::make_unique<std::atomic<unsigned>[]>(total);
-    std::atomic<int> consumed{0}; std::barrier start(8); std::vector<std::thread> threads;
+    std::atomic<int> consumed{0}; std::barrier start(producers + consumers); std::vector<std::thread> threads;
     for (int p = 0; p < producers; ++p) threads.emplace_back([&,p] {
         auto send = push(); start.arrive_and_wait();
         for (int i = 0; i < per_producer; ++i) while (!send(p * per_producer + i)) std::this_thread::yield();
     });
-    for (int c = 0; c < 4; ++c) threads.emplace_back([&] {
+    for (int c = 0; c < consumers; ++c) threads.emplace_back([&] {
         auto receive = pop(); start.arrive_and_wait();
         while (consumed.load() < total) {
             auto value = receive();
-            if (value) { CHECK(*value < total); CHECK(seen[*value].fetch_add(1) == 0); consumed.fetch_add(1); }
+            if (value) { CHECK(*value < static_cast<unsigned>(total)); CHECK(seen[*value].fetch_add(1) == 0); consumed.fetch_add(1); }
             else std::this_thread::yield();
         }
     });
@@ -84,6 +84,33 @@ void contention() {
     stress([&] { return [&,token = queue.participate()](auto value) mutable { return queue.enqueue(token,value); }; },
            [&] { return [&,token = queue.participate()]() mutable { return queue.dequeue(token); }; });
     queue.reclaim(); CHECK(queue.retired_count() == 40000); CHECK(queue.reclaimed_count() == 40000);
+}
+void recycling() {
+    HazardQueue slots(1);
+    for (int round=0; round<8; ++round) {
+        std::vector<HazardQueue::Participant> tokens;
+        for (int i=0; i<64; ++i) tokens.push_back(slots.participate());
+        check_throws<std::runtime_error>([&] { (void)slots.participate(); });
+        auto token = std::move(tokens.back());
+        check_throws<std::invalid_argument>([&] { slots.dequeue(tokens.back()); });
+        CHECK(slots.enqueue(token,7));
+        CHECK(slots.dequeue(token)==7);
+    }
+    for (auto capacity : {1,2,7}) for (int producers : {1,3,7}) {
+        int consumers = 8-producers;
+        HazardQueue queue(capacity);
+        TaggedStack stack(capacity);
+        stress([&] { return [&,token=queue.participate()](auto v) mutable { return queue.enqueue(token,v); }; },
+               [&] { return [&,token=queue.participate()]() mutable { return queue.dequeue(token); }; },
+               producers,consumers,1000);
+        queue.reclaim();
+        CHECK(queue.retired_count()==static_cast<unsigned>(1000*producers));
+        CHECK(queue.reclaimed_count()==queue.retired_count());
+        stress([&] { return [&](auto v) { return stack.push(v); }; },
+               [&] { return [&] { return stack.pop(); }; },producers,consumers,1000);
+        CHECK(!stack.pop());
+    }
+    std::cout << "66000 asymmetric exact-once items; 8 participant exhaustion cycles passed\n";
 }
 struct Operation {
     bool push = false;
@@ -136,7 +163,7 @@ void histories() {
 }
 }
 int main() {
-    try { locks_and_semaphore(); sequential_and_aba(); contention(); histories();
+    try { locks_and_semaphore(); sequential_and_aba(); contention(); recycling(); histories();
         std::cout << "sync: 80000 protected increments, 10000 permit handoffs, 80000 exact-once items, 80 linearizable histories passed\n";
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

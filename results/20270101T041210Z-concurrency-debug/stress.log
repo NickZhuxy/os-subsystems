@@ -1,0 +1,72 @@
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/stress
+ninja: Entering directory `/build/stress'
+[1/16] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[2/16] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[3/16] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[4/16] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[5/16] Linking CXX static library rpc/libos_rpc.a
+[6/16] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[7/16] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+[8/16] Linking CXX static library sync/libos_sync.a
+[9/16] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[10/16] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[11/16] Linking CXX static library fs/libos_fs.a
+[12/16] Linking CXX executable fs/directory_race
+[13/16] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+[14/16] Building CXX object sync/CMakeFiles/sync_test.dir/test.cpp.o
+FAILED: sync/CMakeFiles/sync_test.dir/test.cpp.o 
+/usr/bin/clang++  -I/src/sync/include -I/src/include -O2 -g -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -g -fno-omit-frame-pointer -ffile-prefix-map=/src=. -ffile-prefix-map=/build/stress=build -fsanitize=thread -fno-sanitize-recover=all -MD -MT sync/CMakeFiles/sync_test.dir/test.cpp.o -MF sync/CMakeFiles/sync_test.dir/test.cpp.o.d -o sync/CMakeFiles/sync_test.dir/test.cpp.o -c /src/sync/test.cpp
+/src/sync/test.cpp:73:39: error: comparison of integers of different signs: 'unsigned long' and 'const int' [-Werror,-Wsign-compare]
+   73 |             if (value) { CHECK(*value < total); CHECK(seen[*value].fetch_add(1) == 0); consumed.fetch_add(1); }
+      |                                ~~~~~~ ^ ~~~~~
+/src/include/os/test.hpp:5:37: note: expanded from macro 'CHECK'
+    5 | #define CHECK(condition) do { if (!(condition)) throw std::runtime_error( \
+      |                                     ^~~~~~~~~
+/src/sync/test.cpp:82:5: note: in instantiation of function template specialization '(anonymous namespace)::stress<(lambda at /src/sync/test.cpp:82:12), (lambda at /src/sync/test.cpp:82:74)>' requested here
+   82 |     stress([&] { return [&](auto value) { return stack.push(value); }; },[&] { return [&] { return stack.pop(); }; });
+      |     ^
+/src/sync/test.cpp:73:39: error: comparison of integers of different signs: 'unsigned long' and 'const int' [-Werror,-Wsign-compare]
+   73 |             if (value) { CHECK(*value < total); CHECK(seen[*value].fetch_add(1) == 0); consumed.fetch_add(1); }
+      |                                ~~~~~~ ^ ~~~~~
+/src/include/os/test.hpp:5:37: note: expanded from macro 'CHECK'
+    5 | #define CHECK(condition) do { if (!(condition)) throw std::runtime_error( \
+      |                                     ^~~~~~~~~
+/src/sync/test.cpp:84:5: note: in instantiation of function template specialization '(anonymous namespace)::stress<(lambda at /src/sync/test.cpp:84:12), (lambda at /src/sync/test.cpp:85:12)>' requested here
+   84 |     stress([&] { return [&,token = queue.participate()](auto value) mutable { return queue.enqueue(token,value); }; },
+      |     ^
+/src/sync/test.cpp:73:39: error: comparison of integers of different signs: 'unsigned long' and 'const int' [-Werror,-Wsign-compare]
+   73 |             if (value) { CHECK(*value < total); CHECK(seen[*value].fetch_add(1) == 0); consumed.fetch_add(1); }
+      |                                ~~~~~~ ^ ~~~~~
+/src/include/os/test.hpp:5:37: note: expanded from macro 'CHECK'
+    5 | #define CHECK(condition) do { if (!(condition)) throw std::runtime_error( \
+      |                                     ^~~~~~~~~
+/src/sync/test.cpp:103:9: note: in instantiation of function template specialization '(anonymous namespace)::stress<(lambda at /src/sync/test.cpp:103:16), (lambda at /src/sync/test.cpp:104:16)>' requested here
+  103 |         stress([&] { return [&,token=queue.participate()](auto v) mutable { return queue.enqueue(token,v); }; },
+      |         ^
+/src/sync/test.cpp:73:39: error: comparison of integers of different signs: 'unsigned long' and 'const int' [-Werror,-Wsign-compare]
+   73 |             if (value) { CHECK(*value < total); CHECK(seen[*value].fetch_add(1) == 0); consumed.fetch_add(1); }
+      |                                ~~~~~~ ^ ~~~~~
+/src/include/os/test.hpp:5:37: note: expanded from macro 'CHECK'
+    5 | #define CHECK(condition) do { if (!(condition)) throw std::runtime_error( \
+      |                                     ^~~~~~~~~
+/src/sync/test.cpp:109:9: note: in instantiation of function template specialization '(anonymous namespace)::stress<(lambda at /src/sync/test.cpp:109:16), (lambda at /src/sync/test.cpp:110:16)>' requested here
+  109 |         stress([&] { return [&](auto v) { return stack.push(v); }; },
+      |         ^
+4 errors generated.
+[15/16] Linking CXX executable rpc/rpc_test
+ninja: build stopped: subcommand failed.

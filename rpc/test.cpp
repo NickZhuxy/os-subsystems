@@ -6,6 +6,7 @@
 #include <iostream>
 #include <random>
 #include <thread>
+#include <barrier>
 using namespace os::rpc;
 using namespace std::chrono_literals;
 namespace {
@@ -178,6 +179,21 @@ void backpressure_and_limits() {
     Peer extra(capped.server.port()); extra.closed();
     CHECK(capped.server.peak_connections() == 1); capped.finish();
 }
+void shutdown_race() {
+    for (int i=0; i<32; ++i) {
+        Running running;
+        Peer peer(running.server.port());
+        peer.send(encode({Type::request, 1, echo_request({})}));
+        CHECK(peer.receive().id == 1);
+        peer.send(encode({Type::request, 2, delayed_echo_request(1000,{})}));
+        std::barrier gate(3);
+        auto stop = [&] { gate.arrive_and_wait(); running.server.stop(); };
+        std::jthread a(stop), b(stop);
+        gate.arrive_and_wait();
+        peer.fd = os::Fd{};
+        running.finish();
+    }
+}
 void client_and_load() {
     Running running;
     LoadOptions options; options.port = running.server.port(); options.connections = 64;
@@ -200,7 +216,7 @@ int main() {
     for (auto [name, test] : std::vector<std::pair<const char*, void(*)()>>{
         {"protocol", protocol}, {"framing and multiplexing", framing_and_multiplexing},
         {"malformed and timeouts", malformed_and_timeouts}, {"backpressure and limits", backpressure_and_limits},
-        {"client and load", client_and_load}}) {
+        {"shutdown race", shutdown_race}, {"client and load", client_and_load}}) {
         try { test(); std::cout << "PASS " << name << '\n'; }
         catch (const std::exception& error) { std::cerr << "FAIL " << name << ": " << error.what() << '\n'; return 1; }
     }

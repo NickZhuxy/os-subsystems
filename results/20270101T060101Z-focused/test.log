@@ -1,0 +1,53 @@
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/check
+ninja: Entering directory `/build/check'
+[1/20] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[2/20] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[3/20] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[4/20] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[5/20] Linking CXX static library rpc/libos_rpc.a
+[6/20] Building CXX object fs/CMakeFiles/fs_mkfs.dir/mkfs_main.cpp.o
+[7/20] Building CXX object fs/CMakeFiles/fs_check.dir/check_main.cpp.o
+[8/20] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[9/20] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[10/20] Linking CXX static library fs/libos_fs.a
+[11/20] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+[12/20] Building CXX object fs/CMakeFiles/fs_mount.dir/fuse_main.cpp.o
+[13/20] Linking CXX executable rpc/rpc_test
+[14/20] Linking CXX executable fs/fs_mkfs
+[15/20] Linking CXX executable fs/fs_check
+[16/20] Linking CXX executable fs/fs_mount
+[17/20] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+[18/20] Linking CXX executable fs/directory_race
+[19/20] Building CXX object fs/CMakeFiles/fs_test.dir/test.cpp.o
+[20/20] Linking CXX executable fs/fs_test
+Internal ctest changing into directory: /build/check
+Test project /build/check
+    Start  2: rpc
+1/5 Test  #2: rpc ..............................   Passed    1.25 sec
+    Start  7: directory_snapshot
+2/5 Test  #7: directory_snapshot ...............   Passed    0.02 sec
+    Start  8: fs
+3/5 Test  #8: fs ...............................   Passed    2.84 sec
+    Start 10: fs_fuse
+4/5 Test #10: fs_fuse ..........................   Passed    0.23 sec
+    Start 11: fs_mount_overlap
+5/5 Test #11: fs_mount_overlap .................   Passed    0.66 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   5.00 sec

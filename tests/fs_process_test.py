@@ -47,6 +47,13 @@ def run_cases(build, evidence=None):
         records.append({"case": "cli_double_indirect_roundtrip", "bytes": source.stat().st_size,
                         "sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "fsck": inspect(image, 0)})
 
+        alias = root / "hardlink.img"
+        os.link(image, alias)
+        digest = hashlib.sha256(image.read_bytes()).digest()
+        result = subprocess.run([str(build / "fs_cli"), "--image", image, "--op", "get",
+                                 "--path", "/alias", "--output", alias], timeout=10)
+        assert result.returncode == 1 and hashlib.sha256(image.read_bytes()).digest() == digest, "export damaged image"
+
         for point in ("bitmap-written", "data-written"):
             image = root / (point + ".img")
             run("fs_mkfs", "--image", image, "--blocks", 4096)

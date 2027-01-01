@@ -1,28 +1,33 @@
 #define FUSE_USE_VERSION 31
-#include <fuse3/fuse.h>
+#include <fuse3/fuse_lowlevel.h>
 #include "os/fs.hpp"
-#include <cstring>
 #include <iostream>
 #include <mutex>
 #include <unordered_map>
-#include <limits>
+#include <sys/statvfs.h>
 #include <system_error>
+#include <fcntl.h>
 
-namespace callbacks {
+namespace {
+using namespace os::fs;
+using Req = fuse_req_t;
+using Id = fuse_ino_t;
+using File = fuse_file_info;
 struct Mount {
-    os::fs::Image image;
-    std::mutex mutex;
-    struct Directory { os::fs::Stat attributes; std::vector<os::fs::DirectoryEntry> entries; };
-    std::unordered_map<std::uint64_t,Directory> directories;
-    std::uint64_t next_directory = 1ULL << 63;
+    Image image;
+    // Hold across a namespace mutation and acquisition of its lookup pin.
+    // Image never calls back into Mount. Data I/O uses only the Image lock.
+    std::mutex names, directories;
+    std::unordered_map<Handle,std::shared_ptr<const DirectorySnapshot>> snapshots;
+    Handle next = 1;
     explicit Mount(const char* path) : image(path) {}
 };
-Mount& state() { return *static_cast<Mount*>(fuse_get_context()->private_data); }
-template<class F> int guarded(F operation) noexcept {
-    try { return operation(); }
-    catch (const std::system_error& e) { return -e.code().value(); }
-    catch (const std::bad_alloc&) { return -ENOMEM; }
-    catch (...) { return -EIO; }
+Mount& mount(Req r) { return *static_cast<Mount*>(fuse_req_userdata(r)); }
+template<class F> void guard(Req r, F fn) noexcept {
+    try { fn(mount(r)); }
+    catch (const std::system_error& e) { fuse_reply_err(r,e.code().value()); }
+    catch (const std::bad_alloc&) { fuse_reply_err(r,ENOMEM); }
+    catch (...) { fuse_reply_err(r,EIO); }
 }
 void fill_stat(const os::fs::Stat& value, struct stat& result) {
     result = {}; result.st_ino = value.inode; result.st_nlink = value.links;
@@ -33,113 +38,207 @@ void fill_stat(const os::fs::Stat& value, struct stat& result) {
     result.st_ctim = {static_cast<time_t>(value.ctime_ns / 1000000000),static_cast<long>(value.ctime_ns % 1000000000)};
     result.st_atim = result.st_mtim; // This format does not track access time.
 }
-int attributes(const char* path, struct stat* result, fuse_file_info* file) {
-    return guarded([&] {
-        os::fs::Stat value;
-        if (file && (file->fh >> 63)) {
-            std::lock_guard lock(state().mutex); value = state().directories.at(file->fh).attributes;
-        } else value = file ? state().image.fstat(file->fh) : state().image.stat(path);
-        fill_stat(value,*result); return 0;
+void entry(Req r, Mount& m, const ImagePath& path, File* created = nullptr) {
+    fuse_entry_param e{};
+    auto st = m.image.lookup(path);
+    e.ino = st.inode;
+    e.generation = st.generation;
+    fill_stat(st,e.attr);
+    int rc = created ? fuse_reply_create(r,&e,created) : fuse_reply_entry(r,&e);
+    if (rc < 0) {
+        try {
+            m.image.forget(e.ino,1);
+            if (created) m.image.release(created->fh);
+        } catch (...) { std::cerr << "failed to release interrupted lookup\n"; }
+    }
+}
+void attributes(Req r, Mount& m, Id id) {
+    struct stat st{};
+    fill_stat(m.image.stat(ImagePath(id)),st);
+    fuse_reply_attr(r,&st,0);
+}
+void lookup(Req r, Id parent, const char* name) {
+    guard(r,[&](Mount& m) {
+        std::lock_guard lock(m.names);
+        entry(r,m,ImagePath(parent,name));
     });
 }
-int create(const char* path, mode_t mode, fuse_file_info* file) {
-    return guarded([&] { file->fh = state().image.create_open(path,mode,file->flags); file->direct_io = 1; return 0; });
+void forget(Req r, Id id, std::uint64_t n) {
+    try { mount(r).image.forget(id,n); }
+    catch (...) { std::cerr << "failed to forget inode " << id << '\n'; }
+    fuse_reply_none(r);
 }
-int open(const char* path, fuse_file_info* file) {
-    return guarded([&] { file->fh = state().image.open(path,file->flags); file->direct_io = 1; return 0; });
+void getattr(Req r, Id id, File*) {
+    guard(r,[&](Mount& m) { attributes(r,m,id); });
 }
-int release(const char*, fuse_file_info* file) {
-    return guarded([&] { state().image.release(file->fh); return 0; });
-}
-int read(const char*, char* buffer, std::size_t size, off_t offset, fuse_file_info* file) {
-    return guarded([&] {
-        if (offset < 0 || size > std::numeric_limits<int>::max()) return -EINVAL;
-        auto data = state().image.read(file->fh,offset,size);
-        if (!data.empty()) std::memcpy(buffer,data.data(),data.size());
-        return static_cast<int>(data.size());
-    });
-}
-int write(const char*, const char* buffer, std::size_t size, off_t offset, fuse_file_info* file) {
-    return guarded([&] {
-        if (offset < 0 || size > 1024 * 1024) return -EINVAL;
-        return static_cast<int>(state().image.write(file->fh,offset,{reinterpret_cast<const std::uint8_t*>(buffer),size}));
-    });
-}
-int truncate(const char* path, off_t size, fuse_file_info* file) {
-    return guarded([&] {
-        if (size < 0) return -EINVAL;
-        if (file) state().image.ftruncate(file->fh,size); else state().image.truncate(path,size); return 0;
-    });
-}
-int mkdir(const char* path, mode_t mode) { return guarded([&] { state().image.mkdir(path,mode); return 0; }); }
-int unlink(const char* path) { return guarded([&] { state().image.unlink(path); return 0; }); }
-int rmdir(const char* path) { return guarded([&] { state().image.rmdir(path); return 0; }); }
-int link(const char* source, const char* to) { return guarded([&] { state().image.link(source,to); return 0; }); }
-int rename(const char* source, const char* to, unsigned flags) {
-    return guarded([&] { if (flags) return -EOPNOTSUPP; state().image.rename(source,to); return 0; });
-}
-int chmod(const char* path, mode_t mode, fuse_file_info*) {
-    return guarded([&] { if (!path) return -EOPNOTSUPP; state().image.chmod(path,mode); return 0; });
-}
-int utimens(const char* path, const timespec times[2], fuse_file_info*) {
-    return guarded([&] {
-        if (!path) return -EOPNOTSUPP;
-        if (times[1].tv_nsec == UTIME_OMIT) return 0;
-        timespec value = times[1]; if (value.tv_nsec == UTIME_NOW) clock_gettime(CLOCK_REALTIME,&value);
-        if (value.tv_sec < 0 || value.tv_nsec < 0 || value.tv_nsec >= 1000000000) return -EINVAL;
-        state().image.set_mtime(path,static_cast<std::uint64_t>(value.tv_sec) * 1000000000 + value.tv_nsec); return 0;
-    });
-}
-int sync(const char*, int, fuse_file_info*) { return guarded([&] { state().image.sync(); return 0; }); }
-int statfs(const char*, struct statvfs* result) {
-    return guarded([&] {
-        auto space = state().image.space(); *result = {}; result->f_bsize = result->f_frsize = os::fs::block_size;
-        result->f_blocks = space.blocks; result->f_bfree = result->f_bavail = space.free_blocks;
-        result->f_files = space.inodes; result->f_ffree = result->f_favail = space.free_inodes; result->f_namemax = 56; return 0;
-    });
-}
-int opendir(const char* path, fuse_file_info* file) {
-    return guarded([&] {
-        auto entries = state().image.list(path); auto attributes = state().image.stat(path); std::lock_guard lock(state().mutex);
-        if (state().directories.size() >= 65536 || state().next_directory == UINT64_MAX) return -EMFILE;
-        auto id = state().next_directory++; state().directories.emplace(id,Mount::Directory{attributes,std::move(entries)}); file->fh = id; return 0;
-    });
-}
-int readdir(const char*, void* buffer, fuse_fill_dir_t filler, off_t offset, fuse_file_info* file, fuse_readdir_flags) {
-    return guarded([&] {
-        if (offset < 0) return -EINVAL;
-        std::lock_guard lock(state().mutex); auto found = state().directories.find(file->fh);
-        if (found == state().directories.end()) return -EBADF;
-        const auto& entries = found->second.entries;
-        for (auto i = static_cast<std::size_t>(offset); i < entries.size(); ++i) {
-            struct stat metadata{}; metadata.st_ino = entries[i].inode;
-            if (filler(buffer,entries[i].name.c_str(),&metadata,i + 1,static_cast<fuse_fill_dir_flags>(0))) break;
+void setattr(Req r, Id id, struct stat* st, int mask, File* f) {
+    guard(r,[&](Mount& m) {
+        auto path = ImagePath(id);
+        if (mask & (FUSE_SET_ATTR_UID | FUSE_SET_ATTR_GID)) return (void)fuse_reply_err(r,EOPNOTSUPP);
+        if (mask & FUSE_SET_ATTR_SIZE) {
+            if (st->st_size < 0) return (void)fuse_reply_err(r,EINVAL);
+            if (f) m.image.ftruncate(f->fh,st->st_size);
+            else m.image.truncate(path,st->st_size);
         }
-        return 0;
+        if (mask & FUSE_SET_ATTR_MODE) m.image.chmod(path,st->st_mode);
+        if (mask & (FUSE_SET_ATTR_MTIME | FUSE_SET_ATTR_MTIME_NOW)) {
+            auto ts = st->st_mtim;
+            if (mask & FUSE_SET_ATTR_MTIME_NOW) clock_gettime(CLOCK_REALTIME,&ts);
+            if (ts.tv_sec < 0 || ts.tv_nsec < 0 || ts.tv_nsec >= 1000000000)
+                return (void)fuse_reply_err(r,EINVAL);
+            m.image.set_mtime(path,std::uint64_t(ts.tv_sec)*1000000000 + ts.tv_nsec);
+        }
+        attributes(r,m,id);
     });
 }
-int releasedir(const char*, fuse_file_info* file) {
-    return guarded([&] { std::lock_guard lock(state().mutex); state().directories.erase(file->fh); return 0; });
+void create(Req r, Id parent, const char* name, mode_t mode, File* f) {
+    guard(r,[&](Mount& m) {
+        std::lock_guard lock(m.names);
+        ImagePath path(parent,name);
+        f->direct_io = 1;
+        f->fh = m.image.create_open(path,mode,f->flags);
+        try { entry(r,m,path,f); }
+        catch (...) { m.image.release(f->fh); throw; }
+    });
 }
-void* init(fuse_conn_info* connection, fuse_config* config) {
-    config->entry_timeout = config->attr_timeout = config->negative_timeout = 0;
-    config->use_ino = 1; config->nullpath_ok = 1;
-    connection->max_write = 1024 * 1024; return fuse_get_context()->private_data;
+void open_file(Req r, Id id, File* f) {
+    guard(r,[&](Mount& m) {
+        f->direct_io = 1;
+        f->fh = m.image.open(ImagePath(id),f->flags);
+        if (fuse_reply_open(r,f) < 0) {
+            try { m.image.release(f->fh); }
+            catch (...) { std::cerr << "failed to release interrupted open\n"; }
+        }
+    });
+}
+void release(Req r, Id, File* f) {
+    guard(r,[&](Mount& m) { m.image.release(f->fh); fuse_reply_err(r,0); });
+}
+void read_file(Req r, Id, std::size_t n, off_t off, File* f) {
+    guard(r,[&](Mount& m) {
+        if (off < 0) return (void)fuse_reply_err(r,EINVAL);
+        auto data = m.image.read(f->fh,off,n);
+        fuse_reply_buf(r,reinterpret_cast<const char*>(data.data()),data.size());
+    });
+}
+void write_file(Req r, Id, const char* buf, std::size_t n, off_t off, File* f) {
+    guard(r,[&](Mount& m) {
+        if (off < 0 || n > 1024*1024) return (void)fuse_reply_err(r,EINVAL);
+        fuse_reply_write(r,m.image.write(f->fh,off,{reinterpret_cast<const std::uint8_t*>(buf),n}));
+    });
+}
+void make_dir(Req r, Id parent, const char* name, mode_t mode) {
+    guard(r,[&](Mount& m) {
+        std::lock_guard lock(m.names);
+        ImagePath path(parent,name);
+        m.image.mkdir(path,mode);
+        entry(r,m,path);
+    });
+}
+void remove_name(Req r, Id parent, const char* name, bool directory) {
+    guard(r,[&](Mount& m) {
+        std::lock_guard lock(m.names);
+        ImagePath path(parent,name);
+        if (directory) m.image.rmdir(path);
+        else m.image.unlink(path);
+        fuse_reply_err(r,0);
+    });
+}
+void link_file(Req r, Id id, Id parent, const char* name) {
+    guard(r,[&](Mount& m) {
+        std::lock_guard lock(m.names);
+        ImagePath path(parent,name);
+        m.image.link(ImagePath(id),path);
+        entry(r,m,path);
+    });
+}
+void rename_file(Req r, Id p, const char* name, Id to, const char* dest, unsigned flags) {
+    guard(r,[&](Mount& m) {
+        if (flags) return (void)fuse_reply_err(r,EOPNOTSUPP);
+        std::lock_guard lock(m.names);
+        m.image.rename(ImagePath(p,name),ImagePath(to,dest));
+        fuse_reply_err(r,0);
+    });
+}
+void sync_file(Req r, Id, int, File*) {
+    guard(r,[&](Mount& m) { m.image.sync(); fuse_reply_err(r,0); });
+}
+void statfs(Req r, Id) {
+    guard(r,[&](Mount& m) {
+        auto space = m.image.space();
+        struct statvfs v{};
+        v.f_bsize = v.f_frsize = block_size;
+        v.f_blocks = space.blocks; v.f_bfree = v.f_bavail = space.free_blocks;
+        v.f_files = space.inodes; v.f_ffree = v.f_favail = space.free_inodes; v.f_namemax = 56;
+        fuse_reply_statfs(r,&v);
+    });
+}
+void open_dir(Req r, Id id, File* f) {
+    guard(r,[&](Mount& m) {
+        auto snap = std::make_shared<const DirectorySnapshot>(m.image.snapshot(ImagePath(id)));
+        std::lock_guard lock(m.directories);
+        if (m.snapshots.size() >= 65536 || m.next == UINT64_MAX) return (void)fuse_reply_err(r,EMFILE);
+        f->fh = m.next++;
+        m.snapshots.emplace(f->fh,std::move(snap));
+        if (fuse_reply_open(r,f) < 0) m.snapshots.erase(f->fh);
+    });
+}
+void read_dir(Req r, Id, std::size_t n, off_t off, File* f) {
+    guard(r,[&](Mount& m) {
+        if (off < 0) return (void)fuse_reply_err(r,EINVAL);
+        std::shared_ptr<const DirectorySnapshot> snap;
+        {
+            std::lock_guard lock(m.directories);
+            snap = m.snapshots.at(f->fh);
+        }
+        std::vector<char> buf(n);
+        std::size_t used = 0;
+        for (std::size_t i=off; i<snap->entries.size(); ++i) {
+            const auto& item = snap->entries[i];
+            struct stat st{}; st.st_ino = item.inode;
+            auto len = fuse_add_direntry(r,buf.data()+used,n-used,item.name.c_str(),&st,i+1);
+            if (len > n-used) break;
+            used += len;
+        }
+        fuse_reply_buf(r,buf.data(),used);
+    });
+}
+void release_dir(Req r, Id, File* f) {
+    guard(r,[&](Mount& m) {
+        std::lock_guard lock(m.directories);
+        m.snapshots.erase(f->fh);
+        fuse_reply_err(r,0);
+    });
 }
 }
 int main(int argc, char** argv) {
     if (argc != 3) { std::cerr << "usage: fs_mount IMAGE MOUNTPOINT (foreground, owner-only mount)\n"; return 1; }
     try {
-        callbacks::Mount mount(argv[1]); fuse_operations ops{};
-        ops.getattr = callbacks::attributes; ops.create = callbacks::create; ops.open = callbacks::open;
-        ops.release = callbacks::release; ops.read = callbacks::read; ops.write = callbacks::write;
-        ops.truncate = callbacks::truncate; ops.mkdir = callbacks::mkdir; ops.unlink = callbacks::unlink;
-        ops.rmdir = callbacks::rmdir; ops.link = callbacks::link; ops.rename = callbacks::rename;
-        ops.chmod = callbacks::chmod; ops.utimens = callbacks::utimens; ops.fsync = callbacks::sync;
-        ops.fsyncdir = callbacks::sync; ops.statfs = callbacks::statfs;
-        ops.opendir = callbacks::opendir; ops.readdir = callbacks::readdir; ops.releasedir = callbacks::releasedir; ops.init = callbacks::init;
-        char foreground[] = "-f", option[] = "-o", permissions[] = "default_permissions";
-        char* arguments[]{argv[0],argv[2],foreground,option,permissions,nullptr};
-        return fuse_main(5,arguments,&ops,&mount);
-    } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
+        Mount m(argv[1]);
+        fuse_lowlevel_ops ops{};
+        ops.lookup = lookup; ops.forget = forget; ops.getattr = getattr; ops.setattr = setattr;
+        ops.create = create; ops.open = open_file; ops.release = release;
+        ops.read = read_file; ops.write = write_file; ops.mkdir = make_dir;
+        ops.unlink = [](Req r, Id p, const char* name){ remove_name(r,p,name,false); };
+        ops.rmdir = [](Req r, Id p, const char* name){ remove_name(r,p,name,true); };
+        ops.link = link_file; ops.rename = rename_file; ops.fsync = sync_file;
+        ops.fsyncdir = sync_file; ops.statfs = statfs; ops.opendir = open_dir;
+        ops.readdir = read_dir; ops.releasedir = release_dir;
+        char option[] = "-o", permissions[] = "default_permissions";
+        char* args[]{argv[0],option,permissions,nullptr};
+        fuse_args options = FUSE_ARGS_INIT(3,args);
+        auto session = fuse_session_new(&options,&ops,sizeof(ops),&m);
+        fuse_opt_free_args(&options);
+        if (!session) return 1;
+        int result = 1;
+        if (fuse_set_signal_handlers(session) == 0) {
+            if (fuse_session_mount(session,argv[2]) == 0) {
+                result = fuse_session_loop_mt(session,0);
+                fuse_session_unmount(session);
+            }
+            fuse_remove_signal_handlers(session);
+        }
+        fuse_session_destroy(session);
+        return result == 0 ? 0 : 1;
+    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

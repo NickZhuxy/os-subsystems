@@ -1,0 +1,15 @@
+mutex 2 1 states 30 edges 42 terminal 1
+semaphore 2 1 states 88 edges 191 terminal 1
+semaphore 2 2 states 66 edges 135 terminal 1
+mutex 3 1 states 266 edges 573 terminal 1
+semaphore 3 1 states 552 edges 1615 terminal 1
+semaphore 3 2 states 463 edges 1325 terminal 1
+semaphore 3 3 states 358 edges 980 terminal 1
+mutex 4 1 states 2016 edges 5776 terminal 1
+semaphore 4 1 states 3212 edges 11733 terminal 1
+semaphore 4 2 states 2383 edges 8406 terminal 1
+semaphore 4 4 states 1946 edges 6685 terminal 1
+mutex 5 1 states 14052 edges 50015 terminal 1
+semaphore 5 1 states 17916 edges 78241 terminal 1
+semaphore 5 2 states 14456 edges 62091 terminal 1
+semaphore 5 5 states 10610 edges 43990 terminal 1

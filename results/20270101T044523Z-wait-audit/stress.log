@@ -1,0 +1,130 @@
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/none
+ninja: Entering directory `/build/none'
+[1/6] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[2/6] Linking CXX static library sync/libos_sync.a
+[3/6] Building CXX object sync/CMakeFiles/sync_interleavings.dir/interleavings.cpp.o
+[4/6] Linking CXX executable sync/sync_interleavings
+[5/6] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+[6/6] Linking CXX executable sync/sync_bench
+mode=none repeat=1
+increments=768 signal observations=768
+capacity=1 workers=2 seed=1011 exact_once=8192
+capacity=1 workers=8 seed=1017 exact_once=32768
+capacity=1 workers=16 seed=1025 exact_once=65536
+capacity=3 workers=2 seed=3029 exact_once=8192
+capacity=3 workers=8 seed=3035 exact_once=32768
+capacity=3 workers=16 seed=3043 exact_once=65536
+capacity=17 workers=2 seed=17155 exact_once=8192
+capacity=17 workers=8 seed=17161 exact_once=32768
+capacity=17 workers=16 seed=17169 exact_once=65536
+{"kind":"futex-mutex","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.003581,"operations":128000,"operations_per_second":35744205.5292,"checksum":128000,"retries":0,"validated":true}
+{"kind":"hazard-queue","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.189788042,"operations":256000,"operations_per_second":1348873.18138,"checksum":8192064000,"retries":0,"validated":true}
+{"kind":"tagged-stack","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.111269542,"operations":256000,"operations_per_second":2300719.45475,"checksum":8192064000,"retries":0,"validated":true}
+mode=none repeat=2
+increments=768 signal observations=768
+capacity=1 workers=2 seed=1011 exact_once=8192
+capacity=1 workers=8 seed=1017 exact_once=32768
+capacity=1 workers=16 seed=1025 exact_once=65536
+capacity=3 workers=2 seed=3029 exact_once=8192
+capacity=3 workers=8 seed=3035 exact_once=32768
+capacity=3 workers=16 seed=3043 exact_once=65536
+capacity=17 workers=2 seed=17155 exact_once=8192
+capacity=17 workers=8 seed=17161 exact_once=32768
+capacity=17 workers=16 seed=17169 exact_once=65536
+{"kind":"futex-mutex","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.052006167,"operations":128000,"operations_per_second":2461246.56716,"checksum":128000,"retries":0,"validated":true}
+{"kind":"hazard-queue","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.136877458,"operations":256000,"operations_per_second":1870286.04812,"checksum":8192064000,"retries":0,"validated":true}
+{"kind":"tagged-stack","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.104054833,"operations":256000,"operations_per_second":2460241.32296,"checksum":8192064000,"retries":0,"validated":true}
+mode=none repeat=3
+increments=768 signal observations=768
+capacity=1 workers=2 seed=1011 exact_once=8192
+capacity=1 workers=8 seed=1017 exact_once=32768
+capacity=1 workers=16 seed=1025 exact_once=65536
+capacity=3 workers=2 seed=3029 exact_once=8192
+capacity=3 workers=8 seed=3035 exact_once=32768
+capacity=3 workers=16 seed=3043 exact_once=65536
+capacity=17 workers=2 seed=17155 exact_once=8192
+capacity=17 workers=8 seed=17161 exact_once=32768
+capacity=17 workers=16 seed=17169 exact_once=65536
+{"kind":"futex-mutex","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.05884175,"operations":128000,"operations_per_second":2175326.19271,"checksum":128000,"retries":0,"validated":true}
+{"kind":"hazard-queue","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.18226675,"operations":256000,"operations_per_second":1404534.83699,"checksum":8192064000,"retries":0,"validated":true}
+{"kind":"tagged-stack","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.174944625,"operations":256000,"operations_per_second":1463320.17917,"checksum":8192064000,"retries":0,"validated":true}
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/thread
+ninja: Entering directory `/build/thread'
+[1/6] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[2/6] Linking CXX static library sync/libos_sync.a
+[3/6] Building CXX object sync/CMakeFiles/sync_interleavings.dir/interleavings.cpp.o
+[4/6] Linking CXX executable sync/sync_interleavings
+[5/6] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+[6/6] Linking CXX executable sync/sync_bench
+mode=thread repeat=1
+increments=768 signal observations=768
+capacity=1 workers=2 seed=1011 exact_once=8192
+capacity=1 workers=8 seed=1017 exact_once=32768
+capacity=1 workers=16 seed=1025 exact_once=65536
+capacity=3 workers=2 seed=3029 exact_once=8192
+capacity=3 workers=8 seed=3035 exact_once=32768
+capacity=3 workers=16 seed=3043 exact_once=65536
+capacity=17 workers=2 seed=17155 exact_once=8192
+capacity=17 workers=8 seed=17161 exact_once=32768
+capacity=17 workers=16 seed=17169 exact_once=65536
+{"kind":"futex-mutex","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.124866125,"operations":128000,"operations_per_second":1025097.87983,"checksum":128000,"retries":0,"validated":true}
+{"kind":"hazard-queue","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.647262542,"operations":256000,"operations_per_second":395511.841623,"checksum":8192064000,"retries":0,"validated":true}
+{"kind":"tagged-stack","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.392297376,"operations":256000,"operations_per_second":652566.179795,"checksum":8192064000,"retries":0,"validated":true}
+mode=thread repeat=2
+increments=768 signal observations=768
+capacity=1 workers=2 seed=1011 exact_once=8192
+capacity=1 workers=8 seed=1017 exact_once=32768
+capacity=1 workers=16 seed=1025 exact_once=65536
+capacity=3 workers=2 seed=3029 exact_once=8192
+capacity=3 workers=8 seed=3035 exact_once=32768
+capacity=3 workers=16 seed=3043 exact_once=65536
+capacity=17 workers=2 seed=17155 exact_once=8192
+capacity=17 workers=8 seed=17161 exact_once=32768
+capacity=17 workers=16 seed=17169 exact_once=65536
+{"kind":"futex-mutex","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.086841875,"operations":128000,"operations_per_second":1473943.30212,"checksum":128000,"retries":0,"validated":true}
+{"kind":"hazard-queue","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.578999833,"operations":256000,"operations_per_second":442141.751015,"checksum":8192064000,"retries":0,"validated":true}
+{"kind":"tagged-stack","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.391629667,"operations":256000,"operations_per_second":653678.772502,"checksum":8192064000,"retries":0,"validated":true}
+mode=thread repeat=3
+increments=768 signal observations=768
+capacity=1 workers=2 seed=1011 exact_once=8192
+capacity=1 workers=8 seed=1017 exact_once=32768
+capacity=1 workers=16 seed=1025 exact_once=65536
+capacity=3 workers=2 seed=3029 exact_once=8192
+capacity=3 workers=8 seed=3035 exact_once=32768
+capacity=3 workers=16 seed=3043 exact_once=65536
+capacity=17 workers=2 seed=17155 exact_once=8192
+capacity=17 workers=8 seed=17161 exact_once=32768
+capacity=17 workers=16 seed=17169 exact_once=65536
+{"kind":"futex-mutex","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.095722958,"operations":128000,"operations_per_second":1337192.27523,"checksum":128000,"retries":0,"validated":true}
+{"kind":"hazard-queue","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.544436667,"operations":256000,"operations_per_second":470210.798642,"checksum":8192064000,"retries":0,"validated":true}
+{"kind":"tagged-stack","threads":64,"iterations_per_thread":2000,"warmup_per_thread":2000,"capacity":8192,"seconds":0.402038834,"operations":256000,"operations_per_second":636754.408655,"checksum":8192064000,"retries":0,"validated":true}

@@ -1,0 +1,24 @@
+client pipeline=1
+epoll_wait calls=4199 elapsed_ns=33159103 eagain=0
+recv calls=141312 elapsed_ns=50958690 eagain=512
+send calls=140800 elapsed_ns=200018736 eagain=0
+new calls=782 requested_bytes=6222814
+{"connections":256,"requests_per_connection":500,"warmup_per_connection":50,"pipeline":1,"payload_bytes":64,"completed":128000,"errors":0,"elapsed_seconds":0.252618417,"throughput_rps":506693.065059,"p50_us":464.75,"p95_us":747.5,"p99_us":994.625}
+server pipeline=1
+epoll_wait calls=1199 elapsed_ns=227537111 eagain=0
+recv calls=141056 elapsed_ns=56032394 eagain=0
+send calls=140800 elapsed_ns=198353679 eagain=0
+peak_connections=256
+new calls=294665 requested_bytes=26738104
+client pipeline=4
+epoll_wait calls=2214 elapsed_ns=20102207 eagain=0
+recv calls=35840 elapsed_ns=13878141 eagain=512
+send calls=35328 elapsed_ns=58294736 eagain=0
+new calls=1806 requested_bytes=6442462
+{"connections":256,"requests_per_connection":500,"warmup_per_connection":50,"pipeline":4,"payload_bytes":64,"completed":128000,"errors":0,"elapsed_seconds":0.081983167,"throughput_rps":1561296.11338,"p50_us":575.167,"p95_us":1071.75,"p99_us":1422}
+server pipeline=4
+epoll_wait calls=360 elapsed_ns=219687037 eagain=0
+recv calls=35584 elapsed_ns=15870500 eagain=0
+sendmsg calls=35328 elapsed_ns=60637155 eagain=0
+peak_connections=256
+new calls=400393 requested_bytes=28517560

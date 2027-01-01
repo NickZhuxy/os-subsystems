@@ -1,0 +1,141 @@
+Temporary breakpoint 1 at 0x356c: interleavings.cpp:50. (2 locations)
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+
+Thread 1 "interleave" hit Temporary breakpoint 1.1, (anonymous namespace)::signals () at sync/interleavings.cpp:50
+50	        for (auto& t : threads) CHECK(pthread_kill(t.native_handle(),SIGUSR1)==0);
+
+Thread 9 (Thread 0xffff8103f160 (LWP 34) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cf0f8) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 8 (Thread 0xffff8184f160 (LWP 33) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cef68) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 7 (Thread 0xffff8205f160 (LWP 32) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cedd8) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 6 (Thread 0xffff8286f160 (LWP 31) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cec48) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 5 (Thread 0xffff8307f160 (LWP 30) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cea68) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 4 (Thread 0xffff8388f160 (LWP 29) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1ce8d8) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 3 (Thread 0xffff8409f160 (LWP 28) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1ce748) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 2 (Thread 0xffff848af160 (LWP 27) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 0 }, expected=0) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf3da8 in os::sync::Semaphore::acquire (this=0xfffffe6ca0bc) at sync/synchronization.cpp:43
+#3  0x0000aaaabfde4cc0 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1ce2b8) at sync/interleavings.cpp:37
+#4  0x0000aaaabfde4c3c in std::__invoke_impl<void, (anonymous namespace)::signals()::$_0>(std::__invoke_other, (anonymous namespace)::signals()::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 1 (Thread 0xffff84e01020 (LWP 25) "interleave"):
+#0  (anonymous namespace)::signals () at sync/interleavings.cpp:50
+#1  0x0000aaaabfde30fc in main () at sync/interleavings.cpp:109
+Temporary breakpoint 2 at 0xaaaabfde356c: interleavings.cpp:50. (2 locations)
+
+Thread 1 "interleave" hit Temporary breakpoint 2.1, (anonymous namespace)::signals () at sync/interleavings.cpp:50
+50	        for (auto& t : threads) CHECK(pthread_kill(t.native_handle(),SIGUSR1)==0);
+
+Thread 9 (Thread 0xffff8103f160 (LWP 34) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff8103e7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cf0f8) at sync/interleavings.cpp:39
+
+Thread 8 (Thread 0xffff8184f160 (LWP 33) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff8184e7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cef68) at sync/interleavings.cpp:39
+
+Thread 7 (Thread 0xffff8205f160 (LWP 32) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff8205e7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cedd8) at sync/interleavings.cpp:39
+
+Thread 6 (Thread 0xffff8286f160 (LWP 31) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff8286e7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cec48) at sync/interleavings.cpp:39
+
+Thread 5 (Thread 0xffff8307f160 (LWP 30) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff8307e7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1cea68) at sync/interleavings.cpp:39
+
+Thread 4 (Thread 0xffff8388f160 (LWP 29) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff8388e7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1ce8d8) at sync/interleavings.cpp:39
+
+Thread 3 (Thread 0xffff8409f160 (LWP 28) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff8409e7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1ce748) at sync/interleavings.cpp:39
+
+Thread 2 (Thread 0xffff848af160 (LWP 27) "interleave"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaabfdf2d48 in os::sync::(anonymous namespace)::wait (word=std::atomic<unsigned int> = { 2 }, expected=2) at sync/synchronization.cpp:14
+#2  0x0000aaaabfdf2d00 in os::sync::FutexMutex::lock (this=0xfffffe6ca0c0) at sync/synchronization.cpp:25
+#3  0x0000aaaabfde8a68 in std::lock_guard<os::sync::FutexMutex>::lock_guard (this=0xffff848ae7e8, __m=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_mutex.h:250
+#4  0x0000aaaabfde4cd8 in (anonymous namespace)::signals()::$_0::operator()() const (this=0xaaaafa1ce2b8) at sync/interleavings.cpp:39
+
+Thread 1 (Thread 0xffff84e01020 (LWP 25) "interleave"):
+#0  (anonymous namespace)::signals () at sync/interleavings.cpp:50
+#1  0x0000aaaabfde30fc in main () at sync/interleavings.cpp:109
+increments=768 signal observations=768
+capacity=1 workers=2 seed=1011 exact_once=8192
+capacity=1 workers=8 seed=1017 exact_once=32768
+capacity=1 workers=16 seed=1025 exact_once=65536
+capacity=3 workers=2 seed=3029 exact_once=8192
+capacity=3 workers=8 seed=3035 exact_once=32768
+capacity=3 workers=16 seed=3043 exact_once=65536
+capacity=17 workers=2 seed=17155 exact_once=8192
+capacity=17 workers=8 seed=17161 exact_once=32768
+capacity=17 workers=16 seed=17169 exact_once=65536
+[Inferior 1 (process 25) exited normally]

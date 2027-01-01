@@ -6,6 +6,7 @@
 #include <iostream>
 #include <random>
 #include <thread>
+#include <barrier>
 using namespace os::rpc;
 using namespace std::chrono_literals;
 namespace {
@@ -156,6 +157,24 @@ void backpressure_and_limits() {
     std::this_thread::sleep_for(30ms);
     for (std::uint64_t i = 1; i <= 16; ++i) { auto reply = peer.receive(); CHECK(reply.id == i && reply.body == body); }
     running.finish();
+    // More than 16 frames, with a partial final frame per 64 KiB read.
+    // The tiny send buffer forces retries across frame boundaries.
+    Running gathered(options);
+    Peer reader(gathered.server.port());
+    batch.clear();
+    for (std::uint64_t i=1; i<=128; ++i) {
+        auto frame = encode({Type::request,i,echo_request(Bytes(2048,static_cast<std::uint8_t>(i)))});
+        batch.insert(batch.end(),frame.begin(),frame.end());
+    }
+    reader.send(batch);
+    CHECK(shutdown(reader.fd.get(),SHUT_WR)==0);
+    std::this_thread::sleep_for(30ms);
+    for (std::uint64_t i=1; i<=128; ++i) {
+        auto reply = reader.receive();
+        CHECK(reply.id==i && reply.body==Bytes(2048,static_cast<std::uint8_t>(i)));
+    }
+    reader.closed();
+    gathered.finish();
     options.max_inflight = 2;
     Running limited(options);
     Peer many(limited.server.port());
@@ -177,6 +196,72 @@ void backpressure_and_limits() {
     CHECK(first.receive().id == 1);
     Peer extra(capped.server.port()); extra.closed();
     CHECK(capped.server.peak_connections() == 1); capped.finish();
+}
+void shutdown_race() {
+    for (int i=0; i<32; ++i) {
+        Running running;
+        Peer peer(running.server.port());
+        peer.send(encode({Type::request, 1, echo_request({})}));
+        CHECK(peer.receive().id == 1);
+        peer.send(encode({Type::request, 2, delayed_echo_request(1000,{})}));
+        std::barrier gate(3);
+        auto stop = [&] { gate.arrive_and_wait(); running.server.stop(); };
+        std::jthread a(stop), b(stop);
+        gate.arrive_and_wait();
+        peer.fd = os::Fd{};
+        running.finish();
+    }
+}
+// A maximum echo frame spans several recv calls and exceeds the I/O
+// budget by one header. Exercise refill and both phase boundaries.
+void receive_boundaries() {
+    Running running;
+    LoadOptions options;
+    options.port = running.server.port();
+    options.connections = 2;
+    options.requests_per_connection = 9;
+    options.warmup_per_connection = 3;
+    for (auto depth : {1U,4U}) {
+        options.pipeline = depth;
+        for (auto size : {std::size_t{0}, 16384-header_size, max_payload-1}) {
+            options.payload_size = size;
+            auto result = load(options);
+            CHECK(result.samples.size() == options.connections * options.requests_per_connection);
+        }
+    }
+    running.finish();
+}
+void reordered_refill() {
+    // Verify the wire body independently of the client's expected-byte helper.
+    std::uint64_t id = 0;
+    Running server({}, [&](std::span<const std::uint8_t> request) {
+        ++id;
+        CHECK(request.size() == 65 && request[0] == 1);
+        for (unsigned i=0; i<64; ++i)
+            CHECK(request[i+1] == static_cast<std::uint8_t>((id >> (8*(i%8))) ^ (31*i)));
+        auto response = builtin_handler(request);
+        if (id % 7 == 1) response.delay = 20ms;
+        return response;
+    });
+    LoadOptions opt;
+    opt.connections = 1; opt.pipeline = 8; opt.port = server.server.port();
+    opt.warmup_per_connection = 0; opt.requests_per_connection = 300;
+    auto result = load(opt);
+    server.finish();
+    CHECK(id == 300 && result.samples.size() == 300);
+    std::array<bool,301> seen{};
+    for (const auto& sample : result.samples) {
+        CHECK(sample.id && sample.id <= 300 && !seen[sample.id]);
+        seen[sample.id] = true;
+    }
+    Running wrong({}, [](std::span<const std::uint8_t> request) {
+        auto response = builtin_handler(request);
+        response.body.back() ^= 1;
+        return response;
+    });
+    opt.port = wrong.server.port();
+    check_throws<std::runtime_error>([&] { load(opt); });
+    wrong.finish();
 }
 void client_and_load() {
     Running running;
@@ -200,7 +285,7 @@ int main() {
     for (auto [name, test] : std::vector<std::pair<const char*, void(*)()>>{
         {"protocol", protocol}, {"framing and multiplexing", framing_and_multiplexing},
         {"malformed and timeouts", malformed_and_timeouts}, {"backpressure and limits", backpressure_and_limits},
-        {"client and load", client_and_load}}) {
+        {"receive boundaries", receive_boundaries}, {"shutdown race", shutdown_race}, {"reordered refill", reordered_refill}, {"client and load", client_and_load}}) {
         try { test(); std::cout << "PASS " << name << '\n'; }
         catch (const std::exception& error) { std::cerr << "FAIL " << name << ": " << error.what() << '\n'; return 1; }
     }

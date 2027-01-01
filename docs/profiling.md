@@ -113,3 +113,7 @@ Run `make dev` first if the development image is absent. Each phase refuses to
 overwrite an existing record. Cachegrind and native iteration counts differ,
 but each comparison uses equal counts before and after. Native timing from a
 Valgrind process is not used in the runtime table.
+
+The [January repeats](hardware-profiling.md) include the final fault path and
+updated PMU probes. Use a fresh path in place of results/profile-repeat on
+each run. The final comparison uses aeff712 for the after checkout.

@@ -1,0 +1,1 @@
+{"connections":1024,"requests_per_connection":500,"warmup_per_connection":50,"pipeline":1,"payload_bytes":64,"completed":512000,"errors":0,"elapsed_seconds":2.480290793,"throughput_rps":206427.408208,"p50_us":4249,"p95_us":8064.334,"p99_us":15957.25}

@@ -1,0 +1,14 @@
+diff --git a/fs/fuse_main.cpp b/fs/fuse_main.cpp
+index 46bb3ff..c8ef423 100644
+--- a/fs/fuse_main.cpp
++++ b/fs/fuse_main.cpp
+@@ -124,6 +124,9 @@ int releasedir(const char*, fuse_file_info* file) {
+ void* init(fuse_conn_info* connection, fuse_config* config) {
+     config->entry_timeout = config->attr_timeout = config->negative_timeout = 0;
+     config->use_ino = 1; config->nullpath_ok = 1;
++    // Open inodes are already pinned by Image. Hiding a live destination
++    // would split one atomic replace into two separate rename callbacks.
++    config->hard_remove = 1;
+     connection->max_write = 1024 * 1024; return fuse_get_context()->private_data;
+ }
+ }

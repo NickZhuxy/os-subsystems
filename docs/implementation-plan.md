@@ -53,5 +53,7 @@ Nick approved public repository creation and pushing. The first GitHub CI run
 passed all five jobs at commit `eedda70`: 44 test passes on x86-64, no skipped
 tests in the four test builds, and a successful runtime image smoke test.
 Saved logs and metadata are in `results/ci/38491239779/`.
-The concurrency requirement for an actual discovered race and deadlock remains
-open; the documented implementation tests do not replace that evidence.
+The [follow-up audit](concurrency-audit.md) reproduced a logical race in the
+FUSE adapter. Evidence for a deadlock or a C++ data race remains open.
+The [new ARM64 tests](../results/20270101T042807Z-validation/test.log) cover
+13 cases in each of four configurations. Earlier CI results cover earlier commits.

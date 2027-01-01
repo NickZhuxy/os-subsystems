@@ -12,7 +12,7 @@ import tempfile
 import time
 
 
-def run_cases(build):
+def run_cases(build, extra=None):
     with tempfile.TemporaryDirectory(prefix="os-fs-fuse-") as temporary:
         root = Path(temporary)
         image, mountpoint = root / "image", root / "mount"
@@ -98,6 +98,8 @@ def run_cases(build):
                 assert len(list(mountpoint.iterdir())) == 51
                 assert os.statvfs(mountpoint).f_bavail > 0
                 elapsed = time.monotonic() - started
+                if extra:
+                    extra(mountpoint)
             finally:
                 for descriptor in opened:
                     try:
@@ -130,11 +132,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--overlap", action="store_true")
     args = parser.parse_args()
     if os.environ.get("OS_FS_TEST_FUSE") != "1":
         print("FUSE test requires OS_FS_TEST_FUSE=1, /dev/fuse, and mount capability")
         raise SystemExit(77)
-    result = run_cases(args.build)
+    from mount_overlap import exercise
+    result = run_cases(args.build, exercise if args.overlap else None)
     text = json.dumps(result, indent=2) + "\n"
     if args.evidence:
         (args.evidence / "fuse-cases.json").write_text(text)

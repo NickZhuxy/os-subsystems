@@ -47,5 +47,10 @@ for component in ("vm", "fs"):
         record[metric] = {"before": before[metric], "after": after[metric], "reduction_percent": 100 * (1 - after[metric] / before[metric])}
     record["image_block_reads"] = {phase: case["cachegrind_workload"]["block_reads"] for phase, case in zip(("before", "after"), pair)}
     comparisons.append(record)
-(args.results / "comparison.json").write_text(json.dumps(comparisons, indent=2) + "\n")
+record = args.results / "comparison.json"
+if record.exists():
+    assert json.loads(record.read_text()) == comparisons, "saved comparison differs"
+else:
+    with record.open("x") as stream:
+        stream.write(json.dumps(comparisons, indent=2) + "\n")
 print(json.dumps(comparisons, indent=2))

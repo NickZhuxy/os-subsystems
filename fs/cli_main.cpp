@@ -2,6 +2,9 @@
 #include "os/cli.hpp"
 #include "json.hpp"
 #include <fcntl.h>
+#include <sys/file.h>
+#include <sys/stat.h>
+#include "os/fd.hpp"
 #include <fstream>
 #include <iostream>
 int main(int argc, char** argv) {
@@ -47,13 +50,33 @@ int main(int argc, char** argv) {
             if (!stream.eof()) throw std::runtime_error("input read failed"); fs.release(handle);
         } else if (op == "get") {
             if (output.empty()) throw std::invalid_argument("--output is required for get");
-            auto handle = fs.open(path,O_RDONLY); std::ofstream stream(output,std::ios::binary | std::ios::trunc);
-            if (!stream) throw std::runtime_error("cannot open --output");
-            while (true) {
-                auto buffer = fs.read(handle,offset,65536); if (buffer.empty()) break;
-                stream.write(reinterpret_cast<const char*>(buffer.data()),buffer.size()); offset += buffer.size();
+            auto handle = fs.open(path,O_RDONLY);
+            // Lock the actual destination before truncation, including hard links
+            // to the live image. A pathname comparison alone would race rename.
+            os::Fd destination(::open(output.c_str(),O_WRONLY|O_CREAT|O_CLOEXEC,0666));
+            auto fd = destination.get();
+            if (fd < 0) os::system_error("open output");
+            struct stat st{};
+            if (fstat(fd,&st)<0) os::system_error("stat output");
+            if (S_ISREG(st.st_mode)) {
+                if (flock(fd,LOCK_EX|LOCK_NB)<0) os::system_error("lock output");
+                if (ftruncate(fd,0)<0) os::system_error("truncate output");
             }
-            stream.close(); if (!stream) throw std::runtime_error("output write failed"); fs.release(handle);
+            while (true) {
+                auto buffer = fs.read(handle,offset,65536);
+                if (buffer.empty()) break;
+                std::size_t done = 0;
+                while (done < buffer.size()) {
+                    auto n = ::write(fd,buffer.data()+done,buffer.size()-done);
+                    if (n<0 && errno==EINTR) continue;
+                    if (n<0) os::system_error("write output");
+                    if (!n) throw std::runtime_error("short output write");
+                    done += static_cast<std::size_t>(n);
+                }
+                offset += buffer.size();
+            }
+            if (S_ISREG(st.st_mode) && fsync(fd)<0) os::system_error("sync output");
+            fs.release(handle);
         } else throw std::invalid_argument("unknown --op");
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

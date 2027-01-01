@@ -1,0 +1,144 @@
+   unique: 5508, success, outsize: 120
+getattr[NULL] /right/.fuse_hidden0000004d00000012
+unique: 5510, opcode: READ (15), nodeid: 78, insize: 80, pid: 141
+read[189] 8194 bytes from 0 flags: 0x20000
+unique: 5512, opcode: LOOKUP (1), nodeid: 59, insize: 48, pid: 142
+LOOKUP /right/current
+getattr[NULL] /right/current
+   NODEID: 77
+   unique: 5512, success, outsize: 144
+rename /right/current /right/.fuse_hidden0000004d00000012 0x0
+unique: 5516, opcode: GETATTR (3), nodeid: 77, insize: 56, pid: 140
+unique: 5514, opcode: GETATTR (3), nodeid: 1, insize: 56, pid: 137
+QUEUE PATH 77
+unique: 5518, opcode: READ (15), nodeid: 78, insize: 80, pid: 139
+read[188] 8193 bytes from 0 flags: 0x20000
+getattr[NULL] /
+unique: 5520, opcode: GETATTR (3), nodeid: 77, insize: 56, pid: 142
+QUEUE PATH 77
+rename /left/incoming /right/current 0x0
+   unique: 5506, success, outsize: 16
+DEQUEUE PATH 77
+getattr[NULL] /right/.fuse_hidden0000004d00000012
+DEQUEUE PATH 77
+getattr[NULL] /right/.fuse_hidden0000004d00000012
+   unique: 5516, success, outsize: 120
+   read[188] 8193 bytes from 0
+   unique: 5518, success, outsize: 8209
+   unique: 5520, success, outsize: 120
+   read[189] 8193 bytes from 0
+   unique: 5510, success, outsize: 8209
+   unique: 5514, success, outsize: 120
+unique: 5522, opcode: GETATTR (3), nodeid: 1, insize: 56, pid: 138
+getattr[NULL] /
+   unique: 5522, success, outsize: 120
+unique: 5524, opcode: RELEASE (18), nodeid: 77, insize: 64, pid: 0
+release[187] flags: 0x20000
+unique: 5526, opcode: READDIRPLUS (44), nodeid: 59, insize: 80, pid: 144
+unique: 5528, opcode: OPEN (14), nodeid: 77, insize: 48, pid: 142
+unique: 5530, opcode: GETATTR (3), nodeid: 1, insize: 56, pid: 140
+open flags: 0x20000 /right/.fuse_hidden0000004d00000012
+unique: 5532, opcode: READ (15), nodeid: 78, insize: 80, pid: 141
+read[189] 1 bytes from 8193 flags: 0x20000
+getattr[NULL] /
+   read[189] 0 bytes from 8193
+   unique: 5532, success, outsize: 16
+   unique: 5530, success, outsize: 120
+unique: 5536, opcode: GETATTR (3), nodeid: 78, insize: 56, pid: 139
+getattr[NULL] /left/current
+unique: 5534, opcode: LOOKUP (1), nodeid: 1, insize: 45, pid: 137
+unique: 5540, opcode: READ (15), nodeid: 78, insize: 80, pid: 141
+read[189] 8193 bytes from 0 flags: 0x20000
+   open[190] flags: 0x20000 /right/.fuse_hidden0000004d00000012
+   unique: 5528, success, outsize: 32
+   unique: 5536, success, outsize: 120
+unique: 5542, opcode: LOOKUP (1), nodeid: 1, insize: 46, pid: 140
+LOOKUP /right
+getattr[NULL] /right
+readdirplus[9223372036854775833] from 0
+unique: 5546, opcode: RELEASE (18), nodeid: 78, insize: 64, pid: 0
+LOOKUP /left
+release[188] flags: 0x20000
+getattr[NULL] /left
+unlink /right/.fuse_hidden0000004d00000012
+   read[189] 8193 bytes from 0
+   NODEID: 57
+   unique: 5534, success, outsize: 144
+   unique: 5540, success, outsize: 8209
+unique: 5538, opcode: LOOKUP (1), nodeid: 1, insize: 45, pid: 138
+unique: 5544, opcode: GETATTR (3), nodeid: 77, insize: 56, pid: 142
+LOOKUP /left
+getattr[NULL] /left
+getattr[NULL] /right/.fuse_hidden0000004d00000012
+   unique: 5526, success, outsize: 656
+unique: 5548, opcode: GETATTR (3), nodeid: 1, insize: 56, pid: 139
+unique: 5550, opcode: GETATTR (3), nodeid: 57, insize: 56, pid: 137
+getattr[NULL] /left
+   unique: 5546, success, outsize: 16
+getattr[NULL] /
+   NODEID: 59
+   unique: 5542, success, outsize: 144
+unique: 5552, opcode: READDIR (28), nodeid: 59, insize: 80, pid: 144
+readdir[9223372036854775833] from 4
+   unique: 5552, success, outsize: 16
+unique: 5554, opcode: GETATTR (3), nodeid: 59, insize: 56, pid: 140
+getattr[NULL] /right
+unique: 5556, opcode: GETATTR (3), nodeid: 78, insize: 56, pid: 141
+unique: 5558, opcode: RELEASEDIR (29), nodeid: 59, insize: 64, pid: 0
+releasedir[9223372036854775833] flags: 0x0
+   unique: 5558, success, outsize: 16
+unique: 5560, opcode: GETATTR (3), nodeid: 1, insize: 56, pid: 144
+getattr[NULL] /
+getattr[NULL] /left/current
+   unique: 5524, success, outsize: 16
+   NODEID: 57
+   unique: 5538, success, outsize: 144
+   unique: 5544, error: -2 (No such file or directory), outsize: 16
+unique: 5562, opcode: GETATTR (3), nodeid: 57, insize: 56, pid: 138
+getattr[NULL] /left
+   unique: 5550, success, outsize: 120
+   unique: 5548, success, outsize: 120
+unique: 5564, opcode: GETATTR (3), nodeid: 77, insize: 56, pid: 142
+getattr[NULL] /right/.fuse_hidden0000004d00000012
+unique: 5566, opcode: LOOKUP (1), nodeid: 59, insize: 49, pid: 137
+LOOKUP /right/incoming
+getattr[NULL] /right/incoming
+unique: 5568, opcode: LOOKUP (1), nodeid: 1, insize: 45, pid: 139
+LOOKUP /left
+getattr[NULL] /left
+   unique: 5564, error: -2 (No such file or directory), outsize: 16
+   unique: 5560, success, outsize: 120
+   unique: 5556, success, outsize: 120
+unique: 5570, opcode: LOOKUP (1), nodeid: 1, insize: 46, pid: 144
+LOOKUP /right
+getattr[NULL] /right
+   unique: 5562, success, outsize: 120
+   unique: 5554, success, outsize: 120
+unique: 15534, opcode: FORGET (2), nodeid: 187, insize: 48, pid: 0
+FORGET 187/3
+DELETE: 187
+
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "/src/tests/fs_fuse_test.py", line 102, in run_cases
+    extra(mountpoint)
+    ~~~~~^^^^^^^^^^^^
+  File "/src/tests/mount_overlap.py", line 37, in exercise
+    list(pool.map(worker, range(8)))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/src/tests/mount_overlap.py", line 26, in worker
+    before = os.fstat(f.fileno())
+FileNotFoundError: [Errno 2] No such file or directory

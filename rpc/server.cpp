@@ -34,6 +34,7 @@ struct Server::Impl {
         Clock::time_point progress = Clock::now();
         std::optional<Clock::time_point> partial_since;
         bool eof = false;
+        std::uint32_t watched = EPOLLIN | EPOLLRDHUP;
         explicit Connection(int descriptor) : fd(descriptor) {}
     };
     ServerOptions options;
@@ -87,7 +88,7 @@ struct Server::Impl {
                 &options.socket_send_buffer, sizeof(options.socket_send_buffer)) < 0)
                 os::system_error("SO_SNDBUF");
             auto token = next_token++;
-            control(epoll.get(), EPOLL_CTL_ADD, fd, token, EPOLLIN | EPOLLRDHUP);
+            control(epoll.get(), EPOLL_CTL_ADD, fd, token, connection.watched);
             connections.emplace(token, std::move(connection));
             peak.store(std::max(peak.load(), connections.size()));
         }
@@ -123,7 +124,8 @@ struct Server::Impl {
         }
     }
     bool read(Connection& connection) {
-        std::array<std::uint8_t, 16384> buffer{};
+        // Only the positive byte count returned by recv is copied.
+        std::array<std::uint8_t, 16384> buffer;
         std::size_t budget = io_budget;
         while (budget > 0 && !connection.eof) {
             auto count = recv(connection.fd.get(), buffer.data(), std::min(budget, buffer.size()), 0);
@@ -153,15 +155,35 @@ struct Server::Impl {
                     std::optional<Clock::time_point>(connection.progress);
             }
             if (connection.input.size() > max_payload + header_size) return false;
+            // LT epoll will report further data or EOF. Flush complete replies
+            // before probing the socket again after a short read.
+            if (size < buffer.size() && connection.input.empty() && !connection.output.empty())
+                break;
         }
         return true;
     }
     bool write(Connection& connection) {
         std::size_t budget = io_budget;
         while (!connection.output.empty() && budget > 0) {
-            auto& output = connection.output.front();
-            auto count = send(connection.fd.get(), output.bytes.data() + output.offset,
-                std::min(budget, output.bytes.size() - output.offset), MSG_NOSIGNAL);
+            ssize_t count;
+            if (connection.output.size() == 1) {
+                auto& first = connection.output.front();
+                count = send(connection.fd.get(), first.bytes.data() + first.offset,
+                    std::min(budget, first.bytes.size() - first.offset), MSG_NOSIGNAL);
+            } else {
+                // A short send can stop in the middle of any frame.
+                std::array<iovec,16> parts;
+                msghdr message{};
+                message.msg_iov = parts.data();
+                auto left = budget;
+                for (auto& frame : connection.output) {
+                    auto size = std::min(left, frame.bytes.size() - frame.offset);
+                    parts[message.msg_iovlen++] = {frame.bytes.data() + frame.offset, size};
+                    left -= size;
+                    if (!left || message.msg_iovlen == parts.size()) break;
+                }
+                count = sendmsg(connection.fd.get(), &message, MSG_NOSIGNAL);
+            }
             if (count < 0) {
                 if (errno == EINTR) continue;
                 return errno == EAGAIN || errno == EWOULDBLOCK;
@@ -169,9 +191,13 @@ struct Server::Impl {
             if (count == 0) return false;
             auto size = static_cast<std::size_t>(count);
             budget -= size;
-            output.offset += size;
             connection.progress = Clock::now();
-            if (output.offset == output.bytes.size()) {
+            while (size) {
+                auto& output = connection.output.front();
+                auto used = std::min(size, output.bytes.size() - output.offset);
+                size -= used;
+                output.offset += used;
+                if (output.offset != output.bytes.size()) break;
                 connection.buffered -= output.bytes.size();
                 connection.inflight.erase(output.id);
                 connection.output.pop_front();
@@ -179,10 +205,12 @@ struct Server::Impl {
         }
         return true;
     }
-    void interest(std::uint64_t token, const Connection& connection) {
+    void interest(std::uint64_t token, Connection& connection) {
         std::uint32_t flags = connection.eof ? 0U : EPOLLIN | EPOLLRDHUP;
         if (!connection.output.empty()) flags |= EPOLLOUT;
+        if (flags == connection.watched) return;
         control(epoll.get(), EPOLL_CTL_MOD, connection.fd.get(), token, flags);
+        connection.watched = flags;
     }
     bool timer(Connection& connection, Clock::time_point now) {
         if (now - connection.progress >= options.idle_timeout || (connection.partial_since &&

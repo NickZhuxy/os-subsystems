@@ -1,0 +1,28 @@
+Breakpoint 1 at 0x45a8: file tests/../fs/fuse_main.cpp, line 45.
+warning: Error disabling address space randomization: Operation not permitted
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+[New Thread 0xffff8fe4f120 (LWP 24)]
+
+Thread 1 "directory" hit Breakpoint 1, callbacks::create (path=0xaaaab1f38802 "/d/x", mode=420, file=0xffffce631b00) at tests/../fs/fuse_main.cpp:45
+45	    return guarded([&] { file->fh = state().image.create_open(path,mode,file->flags); file->direct_io = 1; return 0; });
+
+Thread 2 (Thread 0xffff8fe4f120 (LWP 24) "directory"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaab1f1c630 in std::__detail::__platform_wait<int> (__addr=0xaaaab1f60700 <std::__detail::__waiter_pool_base::_S_for(void const*)::__w+1088>, __val=1) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/atomic_wait.h:112
+#2  0x0000aaaab1f1c420 in std::__detail::__waiter_pool::_M_do_wait (this=0xaaaab1f606c0 <std::__detail::__waiter_pool_base::_S_for(void const*)::__w+1024>, __addr=0xaaaab1f60700 <std::__detail::__waiter_pool_base::_S_for(void const*)::__w+1088>, __old=1) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/atomic_wait.h:266
+#3  0x0000aaaab1f1c238 in std::__detail::__waiter<std::integral_constant<bool, true> >::_M_do_wait<std::__tree_barrier<std::__empty_completion>::wait(std::__barrier_phase_t&&) const::{lambda()#1}>(std::__tree_barrier<std::__empty_completion>::wait(std::__barrier_phase_t&&) const::{lambda()#1}) (this=0xffff8fe4e4c8, __pred=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/atomic_wait.h:409
+#4  0x0000aaaab1f1c178 in std::__atomic_wait_address<std::__barrier_phase_t, std::__tree_barrier<std::__empty_completion>::wait(std::__barrier_phase_t&&) const::{lambda()#1}>(std::__barrier_phase_t const*, std::__tree_barrier<std::__empty_completion>::wait(std::__barrier_phase_t&&) const::{lambda()#1}) (__addr=0xaaaab1f602a1 <(anonymous namespace)::phase+25>, __pred=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/atomic_wait.h:433
+#5  0x0000aaaab1f1c104 in std::__tree_barrier<std::__empty_completion>::wait (this=0xaaaab1f60288 <(anonymous namespace)::phase>, __old_phase=@0xffff8fe4e597: 2) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/barrier:199
+#6  0x0000aaaab1f1c064 in std::barrier<std::__empty_completion>::wait (this=0xaaaab1f60288 <(anonymous namespace)::phase>, __phase=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/barrier:251
+#7  0x0000aaaab1f17e38 in std::barrier<std::__empty_completion>::arrive_and_wait (this=0xaaaab1f60288 <(anonymous namespace)::phase>) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/barrier:255
+#8  0x0000aaaab1f15dc4 in __wrap_fuse_get_context () at tests/directory_race.cpp:19
+#9  0x0000aaaab1f142f4 in callbacks::state () at tests/../fs/fuse_main.cpp:19
+
+Thread 1 (Thread 0xffff90c04020 (LWP 22) "directory"):
+#0  callbacks::create (path=0xaaaab1f38802 "/d/x", mode=420, file=0xffffce631b00) at tests/../fs/fuse_main.cpp:45
+#1  0x0000aaaab1f16000 in main () at tests/directory_race.cpp:43
+[Thread 0xffff8fe4f120 (LWP 24) exited]
+snapshot entries=2 bytes=128 current bytes=192
+[Inferior 1 (process 22) exited normally]
+snapshot entries=2 bytes=128 current bytes=192

@@ -1,0 +1,78 @@
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'fuse3'
+--   Found fuse3, version 3.17.2
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /build/stress
+ninja: Entering directory `/build/stress'
+[1/16] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+[2/16] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+[3/16] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+[4/16] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+[5/16] Linking CXX static library rpc/libos_rpc.a
+[6/16] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+[7/16] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+[8/16] Linking CXX static library sync/libos_sync.a
+[9/16] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+[10/16] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+[11/16] Linking CXX static library fs/libos_fs.a
+[12/16] Linking CXX executable fs/directory_race
+[13/16] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+[14/16] Linking CXX executable rpc/rpc_test
+[15/16] Building CXX object sync/CMakeFiles/sync_test.dir/test.cpp.o
+[16/16] Linking CXX executable sync/sync_test
+66000 asymmetric exact-once items; 8 participant exhaustion cycles passed
+sync: 80000 protected increments, 10000 permit handoffs, 80000 exact-once items, 80 linearizable histories passed
+PASS protocol
+PASS framing and multiplexing
+PASS malformed and timeouts
+PASS backpressure and limits
+PASS shutdown race
+PASS client and load
+snapshot entries=2 bytes=128 current bytes=192
+66000 asymmetric exact-once items; 8 participant exhaustion cycles passed
+sync: 80000 protected increments, 10000 permit handoffs, 80000 exact-once items, 80 linearizable histories passed
+PASS protocol
+PASS framing and multiplexing
+PASS malformed and timeouts
+PASS backpressure and limits
+PASS shutdown race
+PASS client and load
+snapshot entries=2 bytes=128 current bytes=192
+66000 asymmetric exact-once items; 8 participant exhaustion cycles passed
+sync: 80000 protected increments, 10000 permit handoffs, 80000 exact-once items, 80 linearizable histories passed
+PASS protocol
+PASS framing and multiplexing
+PASS malformed and timeouts
+PASS backpressure and limits
+PASS shutdown race
+PASS client and load
+snapshot entries=2 bytes=128 current bytes=192
+66000 asymmetric exact-once items; 8 participant exhaustion cycles passed
+sync: 80000 protected increments, 10000 permit handoffs, 80000 exact-once items, 80 linearizable histories passed
+PASS protocol
+PASS framing and multiplexing
+PASS malformed and timeouts
+PASS backpressure and limits
+PASS shutdown race
+PASS client and load
+snapshot entries=2 bytes=128 current bytes=192
+66000 asymmetric exact-once items; 8 participant exhaustion cycles passed
+sync: 80000 protected increments, 10000 permit handoffs, 80000 exact-once items, 80 linearizable histories passed
+PASS protocol
+PASS framing and multiplexing
+PASS malformed and timeouts
+PASS backpressure and limits
+PASS shutdown race
+PASS client and load
+snapshot entries=2 bytes=128 current bytes=192

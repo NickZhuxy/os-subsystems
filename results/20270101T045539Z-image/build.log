@@ -1,0 +1,186 @@
+docker build --target runtime -f docker/Dockerfile -t os-subsystems:audit-1908110 .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.55kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.0s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 289B done
+#5 DONE 0.0s
+
+#6 [base 1/2] FROM docker.io/library/debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+#6 resolve docker.io/library/debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 60.65kB done
+#7 DONE 0.0s
+
+#8 [base 2/2] RUN rm -f /etc/apt/sources.list.d/debian.sources &&     printf 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/%s/ trixie main\ndeb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/%s/ trixie-security main\n' "20261013T000000Z" "20261013T000000Z" > /etc/apt/sources.list
+#8 CACHED
+
+#9 [dev 1/3] RUN apt-get update && apt-get install -y --no-install-recommends     clang cmake ninja-build make python3 gdb valgrind linux-perf     libfuse3-dev fuse3 pkg-config ca-certificates &&     dpkg-query -W > /toolchain-packages.txt && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [dev 2/3] RUN apt-get update && apt-get install -y --no-install-recommends libclang-rt-19-dev &&     dpkg-query -W > /toolchain-packages.txt && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [dev 3/3] WORKDIR /src
+#11 CACHED
+
+#12 [builder 1/2] COPY . /src
+#12 DONE 0.0s
+
+#13 [builder 2/2] RUN cmake -S . -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release &&     cmake --build /build --parallel 4 &&     ctest --test-dir /build --output-on-failure &&     cmake --install /build --prefix /install --strip
+#13 0.316 -- The CXX compiler identification is Clang 19.1.7
+#13 0.324 -- Detecting CXX compiler ABI info
+#13 0.423 -- Detecting CXX compiler ABI info - done
+#13 0.431 -- Check for working CXX compiler: /usr/bin/clang++ - skipped
+#13 0.431 -- Detecting CXX compile features
+#13 0.434 -- Detecting CXX compile features - done
+#13 0.460 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+#13 0.652 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+#13 0.653 -- Found Threads: TRUE
+#13 0.727 -- Found Python3: /usr/bin/python3 (found version "3.13.5") found components: Interpreter
+#13 0.734 -- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+#13 0.735 -- Checking for module 'fuse3'
+#13 0.742 --   Found fuse3, version 3.17.2
+#13 0.853 -- Configuring done (0.7s)
+#13 0.879 -- Generating done (0.0s)
+#13 0.880 -- Build files have been written to: /build
+#13 2.687 [1/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/client.cpp.o
+#13 2.729 [2/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/protocol.cpp.o
+#13 2.909 [3/56] Building CXX object rpc/CMakeFiles/os_rpc.dir/server.cpp.o
+#13 2.910 [4/56] Building CXX object sched/CMakeFiles/os_sched.dir/scheduler.cpp.o
+#13 3.737 [5/56] Building CXX object fs/CMakeFiles/os_fs.dir/format.cpp.o
+#13 3.746 [6/56] Building CXX object vm/CMakeFiles/os_vm.dir/vm.cpp.o
+#13 4.019 [7/56] Building CXX object CMakeFiles/os_info.dir/src/info.cpp.o
+#13 4.059 [8/56] Building CXX object sync/CMakeFiles/os_sync.dir/synchronization.cpp.o
+#13 4.125 [9/56] Linking CXX static library rpc/libos_rpc.a
+#13 4.430 [10/56] Building CXX object CMakeFiles/common_test.dir/tests/common_test.cpp.o
+#13 5.191 [11/56] Building CXX object fs/CMakeFiles/os_fs.dir/image.cpp.o
+#13 5.210 [12/56] Building CXX object fs/CMakeFiles/os_fs.dir/check.cpp.o
+#13 5.242 [13/56] Linking CXX static library sched/libos_sched.a
+#13 5.443 [14/56] Building CXX object rpc/CMakeFiles/rpc_server.dir/server_main.cpp.o
+#13 5.593 [15/56] Building CXX object rpc/CMakeFiles/rpc_bench.dir/bench_main.cpp.o
+#13 5.623 [16/56] Linking CXX static library vm/libos_vm.a
+#13 5.868 [17/56] Building CXX object sched/CMakeFiles/sched_bench.dir/main.cpp.o
+#13 5.891 [18/56] Building CXX object vm/CMakeFiles/vm_trace_workload.dir/trace_workload.cpp.o
+#13 6.337 [19/56] Building CXX object vm/CMakeFiles/swap_error.dir/__/tests/swap_error.cpp.o
+#13 6.795 [20/56] Building CXX object vm/CMakeFiles/vm_bench.dir/main.cpp.o
+#13 6.833 [21/56] Linking CXX static library fs/libos_fs.a
+#13 7.060 [22/56] Building CXX object rpc/CMakeFiles/rpc_test.dir/test.cpp.o
+#13 7.117 [23/56] Building CXX object sched/CMakeFiles/sched_test.dir/test.cpp.o
+#13 7.409 [24/56] Building CXX object vm/CMakeFiles/vm_test.dir/test.cpp.o
+#13 7.496 [25/56] Building CXX object fs/CMakeFiles/fs_mkfs.dir/mkfs_main.cpp.o
+#13 7.608 [26/56] Building CXX object fs/CMakeFiles/fs_check.dir/check_main.cpp.o
+#13 7.853 [27/56] Building CXX object fs/CMakeFiles/fs_cli.dir/cli_main.cpp.o
+#13 7.898 [28/56] Linking CXX static library sync/libos_sync.a
+#13 8.237 [29/56] Building CXX object fs/CMakeFiles/fs_mount.dir/fuse_main.cpp.o
+#13 8.576 [30/56] Building CXX object fs/CMakeFiles/directory_race.dir/__/tests/directory_race.cpp.o
+#13 10.49 [31/56] Building CXX object sync/CMakeFiles/sync_interleavings.dir/interleavings.cpp.o
+#13 10.76 [32/56] Building CXX object sync/CMakeFiles/sync_bench.dir/bench_main.cpp.o
+#13 10.81 [33/56] Linking CXX executable os_info
+#13 10.86 [34/56] Linking CXX executable common_test
+#13 10.91 [35/56] Linking CXX executable rpc/rpc_server
+#13 10.94 [36/56] Building CXX object fs/CMakeFiles/fs_test.dir/test.cpp.o
+#13 10.96 [37/56] Linking CXX executable rpc/rpc_bench
+#13 11.01 [38/56] Linking CXX executable rpc/rpc_test
+#13 11.02 [39/56] Linking CXX executable sched/sched_bench
+#13 11.08 [40/56] Linking CXX executable sched/sched_test
+#13 11.08 [41/56] Linking CXX executable vm/vm_bench
+#13 11.09 [42/56] Building CXX object sync/CMakeFiles/sync_test.dir/test.cpp.o
+#13 11.13 [43/56] Linking CXX executable vm/swap_error
+#13 11.14 [44/56] Linking CXX executable vm/vm_trace_workload
+#13 11.15 [45/56] Linking CXX executable vm/vm_test
+#13 11.20 [46/56] Linking CXX executable fs/fs_mkfs
+#13 11.20 [47/56] Linking CXX executable fs/fs_check
+#13 11.21 [48/56] Linking CXX executable fs/fs_cli
+#13 11.27 [49/56] Linking CXX executable fs/fs_mount
+#13 11.27 [50/56] Linking CXX executable fs/directory_race
+#13 11.27 [51/56] Linking CXX executable fs/fs_test
+#13 11.32 [52/56] Linking CXX executable sync/sync_bench
+#13 11.33 [53/56] Linking CXX executable sync/sync_test
+#13 11.34 [54/56] Linking CXX executable sync/sync_interleavings
+#13 11.68 [55/56] Building CXX object bench/CMakeFiles/hotspot_bench.dir/hotspots.cpp.o
+#13 11.72 [56/56] Linking CXX executable bench/hotspot_bench
+#13 11.72 Internal ctest changing into directory: /build
+#13 11.72 Test project /build
+#13 11.73       Start  1: common
+#13 11.73  1/14 Test  #1: common ...........................   Passed    0.00 sec
+#13 11.73       Start  2: rpc
+#13 12.75  2/14 Test  #2: rpc ..............................   Passed    1.02 sec
+#13 12.75       Start  3: rpc_cli
+#13 12.79  3/14 Test  #3: rpc_cli ..........................   Passed    0.05 sec
+#13 12.79       Start  4: scheduler
+#13 12.88  4/14 Test  #4: scheduler ........................   Passed    0.09 sec
+#13 12.88       Start  5: swap_error
+#13 12.89  5/14 Test  #5: swap_error .......................   Passed    0.00 sec
+#13 12.89       Start  6: vm
+#13 12.90  6/14 Test  #6: vm ...............................   Passed    0.02 sec
+#13 12.90       Start  7: directory_snapshot
+#13 12.91  7/14 Test  #7: directory_snapshot ...............   Passed    0.01 sec
+#13 12.91       Start  8: fs
+#13 14.26  8/14 Test  #8: fs ...............................   Passed    1.35 sec
+#13 14.27       Start  9: fs_process
+#13 14.55  9/14 Test  #9: fs_process .......................   Passed    0.29 sec
+#13 14.55       Start 10: fs_fuse
+#13 14.59 10/14 Test #10: fs_fuse ..........................***Skipped   0.04 sec
+#13 14.59       Start 11: synchronization
+#13 14.85 11/14 Test #11: synchronization ..................   Passed    0.26 sec
+#13 14.85       Start 12: sync_interleavings
+#13 15.08 12/14 Test #12: sync_interleavings ...............   Passed    0.23 sec
+#13 15.08       Start 13: hotspot_vm
+#13 15.08 13/14 Test #13: hotspot_vm .......................   Passed    0.00 sec
+#13 15.08       Start 14: hotspot_fs
+#13 15.13 14/14 Test #14: hotspot_fs .......................   Passed    0.05 sec
+#13 15.13 
+#13 15.13 100% tests passed, 0 tests failed out of 14
+#13 15.13 
+#13 15.13 Total Test time (real) =   3.41 sec
+#13 15.13 
+#13 15.13 The following tests did not run:
+#13 15.13 	 10 - fs_fuse (Skipped)
+#13 15.14 -- Install configuration: "Release"
+#13 15.14 -- Installing: /install/bin/os_info
+#13 15.14 -- Installing: /install/bin/rpc_server
+#13 15.15 -- Installing: /install/bin/rpc_bench
+#13 15.15 -- Installing: /install/bin/sched_bench
+#13 15.15 -- Installing: /install/bin/vm_bench
+#13 15.15 -- Installing: /install/bin/fs_mkfs
+#13 15.16 -- Installing: /install/bin/fs_check
+#13 15.16 -- Installing: /install/bin/fs_cli
+#13 15.16 -- Installing: /install/bin/fs_mount
+#13 15.16 -- Installing: /install/bin/sync_bench
+#13 15.17 -- Installing: /install/bin/hotspot_bench
+#13 DONE 15.2s
+
+#14 [runtime 1/2] RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 libfuse3-4 fuse3 &&     rm -rf /var/lib/apt/lists/*
+#14 CACHED
+
+#15 [runtime 2/2] COPY --from=builder /install/bin/ /usr/local/bin/
+#15 DONE 0.0s
+
+#16 exporting to image
+#16 exporting layers 0.1s done
+#16 exporting manifest sha256:b2c51f5e6f6f45168fb569055db30f2e0e62d4ff71e9438c58ab803ddad3ed61 done
+#16 exporting config sha256:90ce0ba68b185587d9d51e3ad7335bef8991f439926e3783e29423f9c511bc39 done
+#16 exporting attestation manifest sha256:d01222bd393dafe436f35039919874ac31add340d7c7a649ffc5dc4e97f51ecb done
+#16 exporting manifest list sha256:e06a4d5c66ad7baa6c2174e25905b9a89e9ca0f3a3252a92ec8aef647a9388a2
+#16 exporting manifest list sha256:e06a4d5c66ad7baa6c2174e25905b9a89e9ca0f3a3252a92ec8aef647a9388a2 done
+#16 naming to docker.io/library/os-subsystems:audit-1908110 done
+#16 unpacking to docker.io/library/os-subsystems:audit-1908110 0.0s done
+#16 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/7zd8nhqr2sjd7oipk0kifm5n3

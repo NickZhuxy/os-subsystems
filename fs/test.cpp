@@ -1,6 +1,8 @@
 #include "os/fs.hpp"
 #include "os/test.hpp"
 #include "format.hpp"
+#include <algorithm>
+#include <barrier>
 #include <filesystem>
 #include <fstream>
 #include <random>
@@ -80,6 +82,26 @@ void addressing_and_truncation() {
     }
     clean(t.image());
 }
+void exhausted_handles() {
+    Temporary t;
+    format(t.image());
+    Image fs(t.image());
+    auto first = fs.create_open("/keep",0600,O_RDWR);
+    fs.write(first,0,Bytes{42});
+    for (int i=1; i<65536; ++i) fs.open("/keep",O_RDONLY);
+    error(EMFILE,[&]{ fs.open("/keep",O_WRONLY|O_TRUNC); });
+    error(EMFILE,[&]{ fs.create_open("/new",0600,O_RDWR); });
+    bool created = true;
+    try { fs.stat("/new"); } catch (const std::system_error& e) {
+        CHECK(e.code().value()==ENOENT);
+        created = false;
+    }
+    std::cout << "EMFILE: existing bytes=" << fs.fstat(first).size << " new path=" << created << '\n';
+    CHECK(!created);
+    CHECK(fs.read(first,0,1)==Bytes{42});
+    fs.release(first);
+    fs.release(fs.create_open("/new",0600,O_RDWR));
+}
 void failed_transaction() {
     Temporary t; os::fs::format(t.image(),32,8);
     {
@@ -131,6 +153,92 @@ void randomized_and_concurrent() {
     }
     clean(t.image());
 }
+// Publish immutable files by rename. Open handles must continue to refer
+// to the same generation even after replacement and inode recycling.
+void concurrent_replace() {
+    Temporary t;
+    os::fs::format(t.image(),1024,32);
+    {
+        Image image(t.image());
+        auto publish = [&](int version) {
+            auto h = image.create_open("/next",0600,O_RDWR);
+            image.write(h,0,Bytes(8193,static_cast<std::uint8_t>(version)));
+            image.release(h);
+            image.rename("/next","/current");
+        };
+        publish(0);
+        constexpr int readers = 4;
+        std::barrier phase(readers+1);
+        std::vector<std::thread> threads;
+        for (int i=0; i<readers; ++i) threads.emplace_back([&,i] {
+            for (int n=1; n<=128; ++n) {
+                auto h = image.open("/current",O_RDONLY);
+                auto prior = image.fstat(h);
+                phase.arrive_and_wait();
+                if (i%2==0) CHECK(image.read(h,0,8193)==Bytes(8193,n-1));
+                else {
+                    auto view = image.snapshot("/");
+                    CHECK(std::count_if(view.entries.begin(),view.entries.end(),
+                        [](const auto& entry){return entry.name=="current";})==1);
+                }
+                phase.arrive_and_wait();
+                auto now = image.fstat(h);
+                CHECK(prior.inode==now.inode && prior.generation==now.generation && now.links==0);
+                CHECK(image.read(h,0,8193)==Bytes(8193,n-1));
+                image.release(h);
+            }
+        });
+        for (int n=1; n<=128; ++n) {
+            phase.arrive_and_wait();
+            publish(n);
+            phase.arrive_and_wait();
+        }
+        for (auto& thread : threads) thread.join();
+        auto h = image.open("/current",O_RDONLY);
+        CHECK(image.read(h,0,8193)==Bytes(8193,128));
+        image.release(h);
+    }
+    clean(t.image());
+}
+void lookup_lifetime() {
+    Temporary t;
+    os::fs::format(t.image());
+    {
+        Image fs(t.image());
+        fs.create("/old");
+        auto a = fs.lookup("/old");
+        CHECK(fs.lookup("/old").inode == a.inode);
+        fs.create("/new");
+        fs.rename("/new","/old");
+        auto h = fs.open(ImagePath(a.inode),O_RDWR);
+        CHECK(fs.fstat(h).links == 0);
+        fs.forget(a.inode,2);
+        fs.write(h,0,Bytes{42});
+        CHECK(fs.read(h,0,1) == Bytes{42});
+        CHECK(fs.stat("/old").size == 0);
+        fs.release(h);
+        error(ESTALE,[&]{fs.stat(ImagePath(a.inode));});
+        fs.mkdir("/d");
+        auto d = fs.lookup("/d");
+        fs.rmdir("/d");
+        error(ENOENT,[&]{fs.create(ImagePath(d.inode,"child"));});
+        fs.forget(d.inode,1);
+        error(EINVAL,[&]{fs.stat("");});
+        for (int i=0; i<64; ++i) {
+            auto fd = fs.create_open("/tmp",0600,O_RDWR);
+            auto id = fs.lookup("/tmp").inode;
+            fs.unlink("/tmp");
+            std::barrier start(3);
+            std::jthread last_open([&] { start.arrive_and_wait(); fs.release(fd); });
+            std::jthread last_lookup([&] { start.arrive_and_wait(); fs.forget(id,1); });
+            start.arrive_and_wait();
+            last_lookup.join();
+            last_open.join();
+            error(ESTALE,[&]{fs.stat(ImagePath(id));});
+        }
+    }
+    clean(t.image());
+}
 void corruption_detection() {
     Temporary t; format(t.image());
     { Image fs(t.image()); auto h = fs.create_open("/x",0644,O_RDWR); fs.write(h,0,Bytes(8192,3)); fs.release(h); }
@@ -154,7 +262,7 @@ void corruption_detection() {
 }
 }
 int main() {
-    try { namespace_operations(); addressing_and_truncation(); failed_transaction(); bitmap_boundaries(); randomized_and_concurrent(); corruption_detection();
-        std::cout << "filesystem: namespace, sparse pointers, ENOSPC rollback, 500 oracle operations, 4 threads, 6 corruptions passed\n";
+    try { namespace_operations(); addressing_and_truncation(); failed_transaction(); exhausted_handles(); bitmap_boundaries(); randomized_and_concurrent(); concurrent_replace(); lookup_lifetime(); corruption_detection();
+        std::cout << "filesystem: namespace, sparse pointers, ENOSPC rollback, 500 oracle operations, 4 threads, 128 replacements, 6 corruptions passed\n";
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

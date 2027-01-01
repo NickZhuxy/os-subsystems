@@ -1,0 +1,6 @@
+FAIL policy=0 read=0 FIFO frame mismatch
+FAIL policy=0 read=1 frame ownership mismatch
+FAIL policy=1 read=1 frame ownership mismatch
+FAIL policy=2 read=1 frame ownership mismatch
+PASS policy=1 read=0
+PASS policy=2 read=0

@@ -1,0 +1,135 @@
+server
+	sub	sp, sp, #2144
+	mov	x19, x0
+	add	x0, sp, #16
+	mov	w1, wzr
+	mov	w2, #2048                       // =0x800
+	add	x24, sp, #16
+	bl	memset
+	bl	_ZNSt6chrono3_V212steady_clock3nowEv
+--
+	mov	x20, x22
+	cbnz	x22, .LBB4_2
+.LBB4_3:
+	ldp	x0, x8, [x19, #128]
+	mov	w1, wzr
+	lsl	x2, x8, #3
+	bl	memset
+	stp	xzr, xzr, [x21]
+--
+	mov	x0, x26
+	cbnz	x26, .LBB4_78
+.LBB4_79:                               //   in Loop: Header=BB4_58 Depth=2
+	ldp	x0, x8, [x22, #152]
+	mov	w1, wzr
+	lsl	x2, x8, #3
+	bl	memset
+	ldr	x0, [x22, #152]
+--
+	mov	x19, x1
+	mov	x20, x0
+	mov	w1, wzr
+	add	x0, sp, #104
+	mov	w2, #16384                      // =0x4000
+	mov	w23, #16384                     // =0x4000
+	bl	memset
+	add	x25, sp, #48
+--
+	mov	x0, x21
+	cbnz	x21, .LBB18_1
+.LBB18_2:
+	ldp	x0, x8, [x19, #136]
+	mov	w1, wzr
+	lsl	x2, x8, #3
+	bl	memset
+	ldr	x0, [x19, #136]
+--
+	lsl	x22, x19, #3
+	mov	x0, x22
+	bl	_Znwm
+	mov	w1, wzr
+	mov	x2, x22
+	mov	x21, x0
+	bl	memset
+	mov	x8, x20
+--
+	lsl	x22, x19, #3
+	mov	x0, x22
+	bl	_Znwm
+	mov	w1, wzr
+	mov	x2, x22
+	mov	x21, x0
+	bl	memset
+	mov	x8, x20
+--
+	mov	x20, x22
+	cbnz	x22, .LBB37_1
+.LBB37_2:
+	ldp	x0, x8, [x19]
+	mov	w1, wzr
+	lsl	x2, x8, #3
+	bl	memset
+	ldr	x0, [x19]
+--
+	mov	x20, x22
+	cbnz	x22, .LBB38_1
+.LBB38_2:
+	ldp	x0, x8, [x19, #128]
+	mov	w1, wzr
+	lsl	x2, x8, #3
+	bl	memset
+	ldr	x0, [x19, #128]
+client
+	mov	x19, x22
+.LBB4_4:
+	add	x0, sp, #128
+	mov	w1, wzr
+	mov	w2, #4096                       // =0x1000
+	str	x23, [sp, #32]                  // 8-byte Folded Spill
+	bl	memset
+	cbz	x24, .LBB4_103
+--
+	ldr	w9, [sp, #28]                   // 4-byte Folded Reload
+	add	x0, x0, #184
+	mov	w1, wzr
+	mov	w2, #16384                      // =0x4000
+	tst	w9, #0x1
+	csel	x22, x8, xzr, ne
+	bl	memset
+	add	x8, x24, #112
+--
+	subs	x2, x28, #1
+	strb	wzr, [x0], #1
+	b.eq	.LBB4_39
+// %bb.38:                              //   in Loop: Header=BB4_24 Depth=4
+	mov	w1, wzr
+	add	x22, x20, x28
+	bl	memset
+	mov	x0, x22
+--
+	mov	x0, x23
+	cbnz	x23, .LBB5_5
+.LBB5_6:                                //   in Loop: Header=BB5_4 Depth=1
+	ldp	x0, x8, [x20, #96]
+	mov	w1, wzr
+	lsl	x2, x8, #3
+	bl	memset
+	ldr	x0, [x20, #96]
+--
+	subs	x2, x24, #1
+	add	x27, x0, x24
+	strb	wzr, [x0], #1
+	b.eq	.LBB10_15
+// %bb.14:                              //   in Loop: Header=BB10_10 Depth=1
+	mov	w1, wzr
+	bl	memset
+	mov	x0, x27
+--
+	lsl	x22, x19, #3
+	mov	x0, x22
+	bl	_Znwm
+	mov	w1, wzr
+	mov	x2, x22
+	mov	x21, x0
+	bl	memset
+	mov	x8, x20

@@ -4,6 +4,7 @@
 #include "os/cli.hpp"
 #include <algorithm>
 #include <barrier>
+#include <latch>
 #include <chrono>
 #include <iostream>
 #include <mutex>
@@ -15,10 +16,30 @@ namespace {
 using Clock = std::chrono::steady_clock;
 constexpr std::size_t capacity = 8192, warmup = 2000;
 struct Outcome { double seconds; std::uint64_t operations, checksum, retries; };
+// No worker may enter a fixed-size barrier until all threads exist.
+template<class Work> std::vector<std::thread> launch(std::size_t count, Work work) {
+    struct Gate { std::latch ready{1}; bool cancel = false; };
+    auto gate = std::make_shared<Gate>();
+    std::vector<std::thread> threads;
+    threads.reserve(count);
+    try {
+        for (std::size_t t=0; t<count; ++t) threads.emplace_back([gate,t,work] {
+            gate->ready.wait();
+            if (!gate->cancel) work(t);
+        });
+    } catch (...) {
+        gate->cancel = true;
+        gate->ready.count_down();
+        for (auto& thread : threads) thread.join();
+        throw;
+    }
+    gate->ready.count_down();
+    return threads;
+}
 template<class Mutex> Outcome counter(std::size_t count, std::size_t iterations) {
     Mutex mutex; std::uint64_t value = 0;
-    std::barrier warmed(count + 1), start(count + 1), finish(count + 1); std::vector<std::thread> threads;
-    for (std::size_t t = 0; t < count; ++t) threads.emplace_back([&] {
+    std::barrier warmed(count + 1), start(count + 1), finish(count + 1);
+    auto threads = launch(count,[&](std::size_t) {
         for (std::size_t i = 0; i < warmup; ++i) { std::lock_guard lock(mutex); ++value; }
         warmed.arrive_and_wait(); start.arrive_and_wait();
         for (std::size_t i = 0; i < iterations; ++i) { std::lock_guard lock(mutex); ++value; }
@@ -62,8 +83,7 @@ struct Queue {
 template<class Container> Outcome transfer(std::size_t count, std::size_t iterations) {
     Container container; std::vector<std::vector<std::uint64_t>> received(count,std::vector<std::uint64_t>(iterations));
     std::vector<std::uint64_t> retries(count); std::barrier warmed(count + 1), start(count + 1), finish(count + 1);
-    std::vector<std::thread> threads;
-    for (std::size_t t = 0; t < count; ++t) threads.emplace_back([&,t] {
+    auto threads = launch(count,[&](std::size_t t) {
         auto participant = container.participate();
         for (std::size_t i = 0; i < warmup; ++i) {
             while (!container.push(participant,0)) std::this_thread::yield();

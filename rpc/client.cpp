@@ -78,8 +78,9 @@ void write(Client& client) {
         auto size = static_cast<std::size_t>(count); client.offset += size; budget -= size;
     }
 }
-void read(Client& client, const LoadOptions& options, std::size_t index, std::vector<Sample>* samples) {
-    std::array<std::uint8_t, 16384> buffer{};
+void read(Client& client, const LoadOptions& options, std::size_t index, std::size_t target,
+          std::vector<Sample>* samples) {
+    std::array<std::uint8_t, 16384> buffer;
     std::size_t budget = 65536;
     while (budget) {
         auto count = recv(client.fd.get(), buffer.data(), std::min(buffer.size(), budget), 0);
@@ -108,6 +109,9 @@ void read(Client& client, const LoadOptions& options, std::size_t index, std::ve
         }
         client.input.erase(client.input.begin(), client.input.begin() + consumed);
         if (client.input.size() > header_size + max_payload) throw std::runtime_error("oversized response");
+        // No more responses are due until we send the next request. Keep
+        // draining at the phase boundary and whenever a frame is partial.
+        if (client.input.empty() && client.pending.empty() && client.sent < target) return;
     }
 }
 }
@@ -156,7 +160,7 @@ LoadResult load(const LoadOptions& options) {
                 bool was_done = client.completed == target;
                 if (events[e].events & EPOLLERR) throw std::runtime_error("socket error during load");
                 if (events[e].events & (EPOLLIN | EPOLLHUP | EPOLLRDHUP))
-                    read(client, options, index, measure ? &result.samples : nullptr);
+                    read(client, options, index, target, measure ? &result.samples : nullptr);
                 refill(client, options, index, target);
                 write(client); update(index);
                 if (!was_done && client.completed == target) ++finished;

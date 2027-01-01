@@ -57,19 +57,16 @@ invalid superblocks, referenced-but-free blocks, and unreachable inodes.
 
 FUSE tests run in a dedicated container with `/dev/fuse` and `SYS_ADMIN`.
 They use real Linux system calls, including open-file replacement and deletion,
-directory moves, and 48 file round trips from four concurrent workers. FUSE uses
-its default hidden-name handling for open files whose directory entries are
-removed. An initial `hard_remove` configuration caused ESTALE on `fstat` after
-unlink; removing that setting passed the regression. This behavior follows the
-[libfuse configuration contract](https://github.com/libfuse/libfuse/blob/fuse-3.17.2/include/fuse.h).
-The underlying Image library separately supports zero-link open inodes until
-the last handle closes, without hidden names. A daemon crash can leave a FUSE
-hidden file; fsck can find structural inconsistencies, not infer user intent.
+directory moves, and 48 file round trips from four concurrent workers.
+
+The [mounted replacement test](debugging/mounted-replace.md) found a
+namespace race with hidden files in the original high-level adapter.
+The low-level mount keeps lookup and open references to the inode.
+It uses no hidden names. A crash can leave an unreachable inode.
 
 The mounted test also found a real EOF defect: the callback passed the null data
 pointer of an empty vector to `memcpy` with length zero. UBSan rejected the call's
-nonnull contract and terminated the daemon. The callback now skips the copy for
-an empty read. The original adapter and failing UBSan output are saved under
+nonnull contract and terminated the daemon. The original fix skipped empty copies. The low-level mount returns a buffer reply directly. The original adapter and failing UBSan output are saved under
 `results/validation/fs-eof-reproduction/` and `m3-ubsan-reproduction.log`.
 The same mounted read test is the regression. This was undefined behavior, not a
 data race or deadlock; it does not establish those separate concurrency claims.
@@ -88,8 +85,7 @@ scope excludes symlinks, ownership changes, extended attributes, rename flags,
 journaling, and full POSIX conformance. Access time is not stored; `st_atime`
 reflects modification time. Per-file physical block accounting is not exposed
 (`st_blocks` is zero). The image's free-block bitmap is available through statvfs.
-Negative timestamps and metadata changes through a pathless removed-file handle
-are not supported. I/O errors during commit can leave partial disk changes;
+Negative timestamps are unsupported. I/O errors during commit can leave partial disk changes;
 transaction staging only guarantees rollback before the commit starts.
 
 ## Commands

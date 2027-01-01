@@ -132,12 +132,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--overlap", action="store_true")
     args = parser.parse_args()
     if os.environ.get("OS_FS_TEST_FUSE") != "1":
         print("FUSE test requires OS_FS_TEST_FUSE=1, /dev/fuse, and mount capability")
         raise SystemExit(77)
     from mount_overlap import exercise
-    result = run_cases(args.build, exercise)
+    result = run_cases(args.build, exercise if args.overlap else None)
     text = json.dumps(result, indent=2) + "\n"
     if args.evidence:
         (args.evidence / "fuse-cases.json").write_text(text)

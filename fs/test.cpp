@@ -224,6 +224,18 @@ void lookup_lifetime() {
         error(ENOENT,[&]{fs.create(ImagePath(d.inode,"child"));});
         fs.forget(d.inode,1);
         error(EINVAL,[&]{fs.stat("");});
+        for (int i=0; i<64; ++i) {
+            auto fd = fs.create_open("/tmp",0600,O_RDWR);
+            auto id = fs.lookup("/tmp").inode;
+            fs.unlink("/tmp");
+            std::barrier start(3);
+            std::jthread last_open([&] { start.arrive_and_wait(); fs.release(fd); });
+            std::jthread last_lookup([&] { start.arrive_and_wait(); fs.forget(id,1); });
+            start.arrive_and_wait();
+            last_lookup.join();
+            last_open.join();
+            error(ESTALE,[&]{fs.stat(ImagePath(id));});
+        }
     }
     clean(t.image());
 }

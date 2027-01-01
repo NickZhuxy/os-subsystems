@@ -1,5 +1,8 @@
 # Epoll RPC trials on Linux ARM64
 
+This study ends at a53c914. See the [follow-up study](rpc-tail.md) for
+changes to receive handling and the later measurements.
+
 All 20 final candidate medians at 256 connections and depth 1 were below
 1 ms. The paired baseline also met that threshold in all 20 trials. The
 additional requirement of no material tail regression remains unresolved.

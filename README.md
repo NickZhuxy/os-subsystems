@@ -67,6 +67,30 @@ Compressed layers total 30,706,668 bytes. Docker reports 142 MB.
 The [runtime hashes](results/20270101T043050Z-image/runtime-binaries.sha256) match
 [build A](results/20270101T043050Z-image/clean/binaries-a.sha256) and [build B](results/20270101T043050Z-image/clean/binaries-b.sha256) for all 11 programs.
 
+### Additional tests of the RPC receive path
+
+The [second study](docs/rpc-tail.md) used commit `a53c914` as its baseline.
+The workload stayed the same. The server and client made fewer receive calls.
+At 256 connections and depth 1, 39 of 40 runs had a median below 1 ms.
+All measured requests passed the response checks.
+
+| Metric | [First comparison](results/20270101T045048Z-tail-matrix/summary.json) | [Repeat comparison](results/20270101T045205Z-tail-matrix/summary.json) |
+| --- | ---: | ---: |
+| Median latency, before → after | 0.576 → 0.503 ms | 0.555 → 0.462 ms |
+| 99th percentile, before → after | 1.877 → 1.619 ms | 1.658 → 1.384 ms |
+| Requests per second, before → after | 343,117 → 431,765 | 406,130 → 480,687 |
+
+Both 95% confidence intervals for the change in the 99th percentile include zero.
+Some other settings had higher latency. See the study for all six settings.
+
+The [wait tests](docs/debugging/wait-audit.md) found no C++ data race or deadlock.
+The [file system test](fs/test.cpp) checks open handles during 128 file replacements.
+
+All 14 tests passed in each of [four local builds](results/20270101T045312Z-tail-validation/test.log).
+The builds used the same source files as the [runtime image](results/20270101T045539Z-image/image.json).
+The [11 installed programs](results/20270101T045539Z-image/runtime-binaries.sha256) had the same hashes as
+[build A](results/20270101T045539Z-image/clean/binaries-a.sha256) and [build B](results/20270101T045539Z-image/clean/binaries-b.sha256).
+
 ## Historical results from October 2026
 
 Measurements were made on 2026-10-13. The host was an Apple M4 with 16 GiB RAM.

@@ -68,3 +68,14 @@ The [final repeat](../results/20270101T042807Z-validation/stress.log) on
 aeff712 ran the same five rounds with the gathered-write regression included.
 The [resource boundary repeat](../results/20270101T042807Z-validation/limits.log)
 includes two expected thread creation errors and passing filesystem checks.
+
+## Follow-up on waiters and object lifetime
+
+The [wait audit](debugging/wait-audit.md) records live thread stacks,
+the wait dependencies, signal delivery and repeated hazard registration.
+The [image test](../fs/test.cpp) also keeps four readers open through each
+of 128 replacements. Two readers check the old bytes while two inspect
+the directory. After each rename, all four check the unlinked handle's
+identity, generation, link count and contents before release. The image
+uses 32 inodes to exercise reuse. The checker runs after the last close.
+This tests the image API. Kernel FUSE dispatch has separate mount tests.

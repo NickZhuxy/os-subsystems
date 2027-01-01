@@ -1,0 +1,125 @@
+sync_interleavi
+[New LWP 1458]
+[New LWP 1457]
+[New LWP 1456]
+[New LWP 1455]
+[New LWP 1453]
+[New LWP 1452]
+[New LWP 1451]
+[New LWP 1448]
+[New LWP 1446]
+[New LWP 1444]
+[New LWP 1443]
+[New LWP 1442]
+[New LWP 1441]
+[New LWP 1418]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/aarch64/syscall_cancel.S:50
+
+warning: 50	../sysdeps/unix/sysv/linux/aarch64/syscall_cancel.S: No such file or directory
+
+Thread 15 (Thread 0xffffaeffe960 (LWP 1418) "sync_interleavi"):
+#0  0x0000aaaad6ee4768 in __sanitizer::internal_usleep(unsigned long long) ()
+#1  0x0000aaaad6f80930 in __tsan::BackgroundThread(void*) ()
+#2  0x0000ffffb2e961d8 [PAC] in start_thread (arg=0xffffaeffe960) at ./nptl/pthread_create.c:448
+#3  0x0000ffffb2efe15c [PAC] in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone3.S:79
+
+Thread 14 (Thread 0xffffa7fbe960 (LWP 1441) "sync_interleavi"):
+#0  0x0000aaaad6ee4d88 in __sanitizer::FutexWait(__sanitizer::atomic_uint32_t*, unsigned int) ()
+#1  0x0000aaaad6ee5fcc in __sanitizer::Semaphore::Wait() ()
+#2  0x0000aaaad6f75bb0 [PAC] in __sanitizer::Mutex::Lock() ()
+#3  0x0000aaaad6f74a68 [PAC] in bool AtomicCAS<unsigned long long>(__tsan::ThreadState*, unsigned long, unsigned long long volatile*, unsigned long long*, unsigned long long, __tsan::morder, __tsan::morder) ()
+#4  0x0000aaaad6f7579c [PAC] in __tsan_atomic64_compare_exchange_val ()
+
+Thread 13 (Thread 0xffffa87ce960 (LWP 1442) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0c50 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_0::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:79
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_0>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_0&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 12 (Thread 0xffffa8fde960 (LWP 1443) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 11 (Thread 0xffffa97ee960 (LWP 1444) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 10 (Thread 0xffffac5fe960 (LWP 1446) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 9 (Thread 0xffffab5de960 (LWP 1448) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 8 (Thread 0xffffa5ffe960 (LWP 1451) "sync_interleavi"):
+#0  0x0000aaaad6f9a4d8 in __tsan::VectorClock::Acquire(__tsan::VectorClock const*) ()
+#1  0x0000aaaad6f6ea54 in __tsan_atomic64_load ()
+#2  0x0000aaaad6fa29d0 [PAC] in std::__atomic_base<unsigned long>::load (this=0xffffd9589d10, __m=std::memory_order::acquire) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/atomic_base.h:501
+#3  os::sync::detail::TaggedList::detach (this=0xffffd9589d10) at ./sync/include/os/tagged_pool.hpp:40
+#4  os::sync::HazardQueue::reclaim (this=this@entry=0xffffd9588c80) at ./sync/include/os/queue.hpp:67
+
+Thread 7 (Thread 0xffffa57ee960 (LWP 1452) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 6 (Thread 0xffffa4fde960 (LWP 1453) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 5 (Thread 0xffffa3fbe960 (LWP 1455) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 4 (Thread 0xffffa37ae960 (LWP 1456) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 3 (Thread 0xffffa2f9e960 (LWP 1457) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 2 (Thread 0xffffa23fe960 (LWP 1458) "sync_interleavi"):
+#0  0x0000ffffb2ee8c8c in __GI_sched_yield () at ../sysdeps/unix/syscall-template.S:120
+#1  0x0000aaaad6fa0e84 in __gthread_yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/aarch64-linux-gnu/c++/14/bits/gthr-default.h:706
+#2  std::this_thread::yield () at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/std_thread.h:375
+#3  (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1::operator()() const (this=<optimized out>) at build/./sync/interleavings.cpp:89
+#4  std::__invoke_impl<void, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1>(std::__invoke_other, (anonymous namespace)::lifecycle(unsigned int, unsigned int, unsigned int)::$_1&&) (__f=...) at /usr/lib/gcc/aarch64-linux-gnu/14/../../../../include/c++/14/bits/invoke.h:61
+
+Thread 1 (Thread 0xffffb338a020 (LWP 1417) "sync_interleavi"):
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/aarch64/syscall_cancel.S:50
+#1  0x0000ffffb2e928b8 in __internal_syscall_cancel (a1=a1@entry=281473500047920, a2=a2@entry=265, a3=<optimized out>, a4=a4@entry=0, a5=a5@entry=0, a6=a6@entry=4294967295, nr=nr@entry=98) at ./nptl/cancellation.c:49
+#2  0x0000ffffb2e92c50 [PAC] in __futex_abstimed_wait_common64 (private=128, futex_word=0xffffa7fbea30, expected=<optimized out>, op=265, abstime=0x0, cancel=true) at ./nptl/futex-internal.c:57
+#3  __futex_abstimed_wait_common (futex_word=0xffffa7fbea30, expected=<optimized out>, clockid=0, abstime=0x0, private=128, cancel=true) at ./nptl/futex-internal.c:87
+#4  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0xffffa7fbea30, expected=<optimized out>, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=128) at ./nptl/futex-internal.c:139
+[Inferior 1 (process 1417) detached]

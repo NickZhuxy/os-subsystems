@@ -13,8 +13,9 @@
 
 using namespace os::sync;
 namespace {
-thread_local volatile std::sig_atomic_t interrupted = 0;
-void notify(int) { interrupted = 1; }
+static_assert(std::atomic<unsigned>::is_always_lock_free);
+std::atomic<unsigned> delivered{0};
+void notify(int) { delivered.fetch_add(1,std::memory_order_relaxed); }
 
 // Signal delivery may interrupt a real futex wait or race entry into it.
 // The signal never supplies a permit or unlocks the mutex.
@@ -29,17 +30,14 @@ void signals() {
     std::barrier ready(workers+1), done(workers+1);
     std::vector<std::thread> threads;
     int sum = 0;
-    std::atomic<int> observed{0};
     for (int i=0; i<workers; ++i) threads.emplace_back([&] {
         for (int r=0; r<rounds; ++r) {
-            interrupted = 0;
             ready.arrive_and_wait();
             if (r%2 == 0) permits.acquire();
             {
                 std::lock_guard lock(mutex);
                 ++sum;
             }
-            if (interrupted) ++observed;
             done.arrive_and_wait();
         }
     });
@@ -59,7 +57,8 @@ void signals() {
         CHECK(!permits.try_acquire());
     }
     for (auto& t : threads) t.join();
-    std::cout << "increments=" << sum << " signal observations=" << observed.load() << std::endl;
+    CHECK(delivered.load()>0);
+    std::cout << "increments=" << sum << " signal deliveries=" << delivered.load() << std::endl;
 }
 
 // Each producer has at most one unconsumed operation of its own. A successful

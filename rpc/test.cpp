@@ -212,6 +212,25 @@ void shutdown_race() {
         running.finish();
     }
 }
+// A maximum echo frame spans several recv calls and exceeds the I/O
+// budget by one header. Exercise refill and both phase boundaries.
+void receive_boundaries() {
+    Running running;
+    LoadOptions options;
+    options.port = running.server.port();
+    options.connections = 2;
+    options.requests_per_connection = 9;
+    options.warmup_per_connection = 3;
+    for (auto depth : {1U,4U}) {
+        options.pipeline = depth;
+        for (auto size : {std::size_t{0}, 16384-header_size, max_payload-1}) {
+            options.payload_size = size;
+            auto result = load(options);
+            CHECK(result.samples.size() == options.connections * options.requests_per_connection);
+        }
+    }
+    running.finish();
+}
 void client_and_load() {
     Running running;
     LoadOptions options; options.port = running.server.port(); options.connections = 64;
@@ -234,7 +253,7 @@ int main() {
     for (auto [name, test] : std::vector<std::pair<const char*, void(*)()>>{
         {"protocol", protocol}, {"framing and multiplexing", framing_and_multiplexing},
         {"malformed and timeouts", malformed_and_timeouts}, {"backpressure and limits", backpressure_and_limits},
-        {"shutdown race", shutdown_race}, {"client and load", client_and_load}}) {
+        {"receive boundaries", receive_boundaries}, {"shutdown race", shutdown_race}, {"client and load", client_and_load}}) {
         try { test(); std::cout << "PASS " << name << '\n'; }
         catch (const std::exception& error) { std::cerr << "FAIL " << name << ": " << error.what() << '\n'; return 1; }
     }

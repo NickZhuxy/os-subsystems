@@ -12,7 +12,7 @@ import tempfile
 import time
 
 
-def run_cases(build):
+def run_cases(build, extra=None):
     with tempfile.TemporaryDirectory(prefix="os-fs-fuse-") as temporary:
         root = Path(temporary)
         image, mountpoint = root / "image", root / "mount"
@@ -98,6 +98,8 @@ def run_cases(build):
                 assert len(list(mountpoint.iterdir())) == 51
                 assert os.statvfs(mountpoint).f_bavail > 0
                 elapsed = time.monotonic() - started
+                if extra:
+                    extra(mountpoint)
             finally:
                 for descriptor in opened:
                     try:
